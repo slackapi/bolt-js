@@ -129,6 +129,7 @@ Listeners receive a single object with these properties (availability depends on
 8. **Prefer middleware for cross-cutting concerns** -- authorization, logging, validation, and feature-level request handling (like `Assistant`) all use the middleware pattern.
 9. **TypeScript types are part of the API** -- changes to exported types are breaking changes. Add type tests for new public types.
 10. **Every listener type needs four things:** type definitions, built-in middleware matchers, an App method, and tests.
+11. **Never edit `docs/english/reference/` by hand** -- typedoc generates it from `src/`. Change the doc comments in `src/` and regenerate with `npm run docs`.
 
 ## Adding a New Listener Type
 
