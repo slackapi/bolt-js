@@ -160,10 +160,7 @@ export function matchConstraints(
             return;
           }
         } else {
-          if (constraints.block_id?.sticky) {
-            constraints.block_id.lastIndex = 0;
-          }
-          tempMatches = payload.block_id.match(constraints.block_id);
+          tempMatches = matchRegExp(constraints.block_id, payload.block_id);
 
           if (tempMatches !== null) {
             context.blockIdMatches = tempMatches;
@@ -180,10 +177,7 @@ export function matchConstraints(
             return;
           }
         } else {
-          if (constraints.action_id?.sticky) {
-            constraints.action_id.lastIndex = 0;
-          }
-          tempMatches = payload.action_id.match(constraints.action_id);
+          tempMatches = matchRegExp(constraints.action_id, payload.action_id);
 
           if (tempMatches !== null) {
             context.actionIdMatches = tempMatches;
@@ -211,10 +205,7 @@ export function matchConstraints(
           return;
         }
       } else {
-        if (constraints.callback_id?.sticky) {
-          constraints.callback_id.lastIndex = 0;
-        }
-        tempMatches = callbackId.match(constraints.callback_id);
+        tempMatches = matchRegExp(constraints.callback_id, callbackId);
 
         if (tempMatches !== null) {
           context.callbackIdMatches = tempMatches;
@@ -252,10 +243,7 @@ export function matchMessage(
         return;
       }
     } else {
-      if (pattern?.sticky) {
-        pattern.lastIndex = 0;
-      }
-      tempMatches = event.text.match(pattern);
+      tempMatches = matchRegExp(pattern, event.text);
 
       if (tempMatches !== null) {
         context.matches = tempMatches;
@@ -292,6 +280,13 @@ function matchesPattern(pattern: string | RegExp, candidate: string): boolean {
   return pattern.test(candidate);
 }
 
+function matchRegExp(pattern: RegExp, candidate: string): RegExpMatchArray | null {
+  if (pattern?.sticky) {
+    pattern.lastIndex = 0;
+  }
+  return candidate.match(pattern);
+}
+
 /*
  * Middleware that filters out events that don't match pattern
  */
@@ -308,10 +303,7 @@ export function matchEventType(pattern: EventTypePattern): Middleware<SlackEvent
         return;
       }
     } else {
-      if (pattern?.sticky) {
-        pattern.lastIndex = 0;
-      }
-      tempMatches = event.type.match(pattern);
+      tempMatches = matchRegExp(pattern, event.type);
 
       if (tempMatches !== null) {
         context.matches = tempMatches;
