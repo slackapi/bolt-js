@@ -281,7 +281,7 @@ function matchesPattern(pattern: string | RegExp, candidate: string): boolean {
 }
 
 function matchRegExp(pattern: RegExp, candidate: string): RegExpMatchArray | null {
-  if (pattern?.sticky) {
+  if (pattern.sticky) {
     pattern.lastIndex = 0;
   }
   return candidate.match(pattern);
