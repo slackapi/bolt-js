@@ -632,7 +632,7 @@ async function parseExpressRequestRawBody(
 ): Promise<string> {
   if ('rawBody' in req && req.rawBody) {
     const preBufferedBody = Buffer.isBuffer(req.rawBody) ? req.rawBody : req.rawBody.toString();
-    httpFunc.assertPreBufferedBodyWithinLimit(preBufferedBody, bodyLimit);
+    await httpFunc.assertPreBufferedBodyWithinLimit(preBufferedBody, bodyLimit);
     return preBufferedBody.toString();
   }
   const rawBodyOptions = bodyLimit !== undefined ? { limit: bodyLimit } : undefined;
