@@ -82,7 +82,7 @@ You're now set up with the Serverless tools! Let's move on to preparing your Bol
 
 ## Get a Bolt Slack app {#get-a-bolt-slack-app}
 
-If you haven't already built your own Bolt app, you can use our [Quickstart guide](/tools/bolt-js/getting-started) or clone the template app below:
+If you haven't already built your own Bolt app, you can use our [Quickstart guide](/tools/bolt-js/creating-an-app) or clone the template app below:
 
 ```shell
 git clone https://github.com/slack-samples/bolt-js-getting-started-app.git
@@ -132,22 +132,21 @@ Then update the [source code that initializes your Bolt app](https://github.com/
 ```javascript
 // Initialize your custom receiver
 const awsLambdaReceiver = new AwsLambdaReceiver({
-    signingSecret: process.env.SLACK_SIGNING_SECRET,
+  signingSecret: process.env.SLACK_SIGNING_SECRET,
 });
 
 // Initializes your app with your bot token and the AWS Lambda ready receiver
 const app = new App({
-    token: process.env.SLACK_BOT_TOKEN,
-    receiver: awsLambdaReceiver,
+  token: process.env.SLACK_BOT_TOKEN,
+  receiver: awsLambdaReceiver,
 
-    // When using the AwsLambdaReceiver, processBeforeResponse can be omitted.
-    // If you use other Receivers, such as ExpressReceiver for OAuth flow support
-    // then processBeforeResponse: true is required. This option will defer sending back
-    // the acknowledgement until after your handler has run to ensure your handler
-    // isn't terminated early by responding to the HTTP request that triggered it.
+  // When using the AwsLambdaReceiver, processBeforeResponse can be omitted.
+  // If you use other Receivers, such as ExpressReceiver for OAuth flow support
+  // then processBeforeResponse: true is required. This option will defer sending back
+  // the acknowledgement until after your handler has run to ensure your handler
+  // isn't terminated early by responding to the HTTP request that triggered it.
 
-    // receiver.processBeforeResponse: true
-
+  // receiver.processBeforeResponse: true
 });
 ```
 
@@ -156,9 +155,9 @@ Finally, at the bottom of your app, update the [source code that starts the HTTP
 ```javascript
 // Handle the Lambda function event
 module.exports.handler = async (event, context, callback) => {
-    const handler = await awsLambdaReceiver.start();
-    return handler(event, context, callback);
-}
+  const handler = await awsLambdaReceiver.start();
+  return handler(event, context, callback);
+};
 ```
 
 When you're done, your app should look similar to the ⚡️[Deploying to AWS Lambda app](https://github.com/slackapi/bolt-js/tree/main/examples/deploy-aws-lambda/app.js).
@@ -193,7 +192,7 @@ plugins:
 
 `SLACK_SIGNING_SECRET` and `SLACK_BOT_TOKEN` must be environment variables on your local machine.
 
-You can [learn how to export Slack environment variables](/tools/bolt-js/getting-started#creating-a-project) in our Quickstart guide.
+You can [learn how to export Slack environment variables](/tools/bolt-js/creating-an-app#creating-an-app) in our Quickstart guide.
 
 :::
 
@@ -255,7 +254,7 @@ Second, select **Event Subscriptions** from the side and update the **Request UR
 
 ### 3. Test your Slack app
 
-Now you can test your Slack app by inviting your app to a channel then saying “hello” (lower-case). Just like in the [Quickstart guide](/tools/bolt-js/getting-started#running-the-app), your app should respond back:
+Now you can test your Slack app by inviting your app to a channel then saying “hello” (lower-case). Just like in the [Quickstart guide](/tools/bolt-js/creating-an-app#running-the-app), your app should respond back:
 
 ```
 > 👩‍💻 hello

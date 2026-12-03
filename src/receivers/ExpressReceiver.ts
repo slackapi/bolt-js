@@ -130,7 +130,7 @@ interface InstallerOptions {
   authVersion?: InstallProviderOptions['authVersion']; // default 'v2'
   metadata?: InstallURLOptions['metadata'];
   installPath?: string;
-  directInstall?: InstallProviderOptions['directInstall']; // see https://api.slack.com/start/distributing/directory#direct_install
+  directInstall?: InstallProviderOptions['directInstall']; // see https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements#direct-install
   renderHtmlForInstallPath?: InstallProviderOptions['renderHtmlForInstallPath'];
   redirectUriPath?: string;
   installPathOptions?: InstallPathOptions;
@@ -631,7 +631,9 @@ async function parseExpressRequestRawBody(
   bodyLimit?: number | string,
 ): Promise<string> {
   if ('rawBody' in req && req.rawBody) {
-    return Promise.resolve(req.rawBody.toString());
+    const preBufferedBody = Buffer.isBuffer(req.rawBody) ? req.rawBody : req.rawBody.toString();
+    await httpFunc.assertPreBufferedBodyWithinLimit(preBufferedBody, bodyLimit);
+    return preBufferedBody.toString();
   }
   const rawBodyOptions = bodyLimit !== undefined ? { limit: bodyLimit } : undefined;
   return (await rawBody(req, rawBodyOptions)).toString();

@@ -6,7 +6,7 @@ This guide will walk you through the process of updating your app from using `@s
 
 ## 🚨 Breaking Changes
 
-- ⬆️  [Support for node v14 and v16 have been officially dropped, as these node versions have been EOL'ed](#minimum-node-version).
+- ⬆️ [Support for node v14 and v16 have been officially dropped, as these node versions have been EOL'ed](#minimum-node-version).
 - 🚥 [`*MiddlewareArgs` interfaces, modeling middleware arguments for different _kinds_ of Slack event payloads processed by bolt apps, have been improved](#middleware-arg-types).
 - 🌐 [The Web API client, `@slack/web-api`, has been upgraded from v6 to v7](#web-api-v7).
 - 🔌 [The Socket Mode handler package, `@slack/socket-mode`, has been upgraded from v1 to v2](#socket-mode-v2).
@@ -40,10 +40,9 @@ Instead, these `MiddlewareArgs` types now conditionally create a type intersecti
 type SomeMiddlewareArgs<EventType extends string = string> = {
   // some type in here
 } & (EventType extends 'message'
-  // If this is a message event, add a `message` property
-  ? { message: EventFromType<EventType> }
-  : unknown
-)
+  ? // If this is a message event, add a `message` property
+    { message: EventFromType<EventType> }
+  : unknown);
 ```
 
 With the above, now when a message payload is wrapped in middleware arguments, it will contain an appropriate `message` property, whereas a non-message payload will be intersected with `unknown` - effectively a type "noop." No more e.g. `say: undefined` or `message: undefined` to deal with!
@@ -52,11 +51,11 @@ With the above, now when a message payload is wrapped in middleware arguments, i
 
 All bolt handlers are [provided a convenience `client` argument](../concepts/web-api) that developers can use to make API requests to [Slack's public HTTP APIs][methods]. This `client` is powered by [the `@slack/web-api` package][web-api]. In bolt v4, `web-api` has been upgraded from v6 to v7.
 
-More APIs! Better argument type safety! And a whole slew of other changes, too. Many of these changes won't affect JavaScript application builders, but if you are building a bolt app using TypeScript, you may see some compilation issues. Head over to [the `@slack/web-api` v6 -> v7 migration guide](/tools/node-slack-sdk/migration/migrating-web-api-package-to-v7) to get the details on what changed and how to migrate to v7.
+More APIs! Better argument type safety! And a whole slew of other changes, too. Many of these changes won't affect JavaScript application builders, but if you are building a bolt app using TypeScript, you may see some compilation issues. Head over to [the `@slack/web-api` v6 -> v7 migration guide](/tools/node-slack-sdk/migration/web-api/migrating-web-api-package-to-v7) to get the details on what changed and how to migrate to v7.
 
 ## 🔌 `@slack/socket-mode` v2 upgrade {#socket-mode-v2}
 
-While the breaking changes from this upgrade should be shielded from most bolt-js users, if you are using [the `SocketModeReceiver` or setting `socketMode: true`](../concepts/socket-mode) _and_ attach custom code to how the `SocketModeReceiver` operates, we suggest you read through [the `@slack/socket-mode` v1 -> v2 migration guide](/tools/node-slack-sdk/migration/migrating-socket-mode-package-to-v2/), just in case.
+While the breaking changes from this upgrade should be shielded from most bolt-js users, if you are using [the `SocketModeReceiver` or setting `socketMode: true`](../concepts/socket-mode) _and_ attach custom code to how the `SocketModeReceiver` operates, we suggest you read through [the `@slack/socket-mode` v1 -> v2 migration guide](/tools/node-slack-sdk/migration/socket-mode/migrating-socket-mode-package-to-v2), just in case.
 
 ## 🚅 `express` v5 upgrade {#express-v5}
 
@@ -82,7 +81,7 @@ If you previously imported the `SocketModeFunctions` class, you likely only did 
 // before:
 import { SocketModeFunctions } from '@slack/bolt';
 // you probably did something with:
-SocketModeFunctions.defaultProcessEventErrorHandler
+SocketModeFunctions.defaultProcessEventErrorHandler;
 
 // now:
 import { defaultProcessEventHandler } from '@slack/bolt';
