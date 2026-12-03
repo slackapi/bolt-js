@@ -319,18 +319,27 @@ describe('Built-in global middleware', () => {
       });
 
       it('should match the same command every time when the pattern carries the g flag', async () => {
-        // Regression: RegExp#test() advances lastIndex on a /g-flagged pattern,
-        // so the same registered middleware alternated between matching and
-        // not matching identical repeated command invocations (#1058).
         const middleware = builtins.matchCommandName(/hi/g);
 
         const args1 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
         await middleware(args1);
-        sinon.assert.calledOnce(args1.next);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
 
         const args2 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
         await middleware(args2);
-        sinon.assert.calledOnce(args2.next);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+
+      it('should match the same command every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchCommandName(/\/hi/y);
+
+        const args1 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
       });
     });
 
