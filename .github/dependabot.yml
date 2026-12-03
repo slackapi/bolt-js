@@ -41,6 +41,8 @@ updates:
       interval: "daily"
     cooldown:
       default-days: 7
+      exclude:
+        - "slackapi/*"
   - package-ecosystem: "npm"
     directories:
       - "/examples/custom-properties"
