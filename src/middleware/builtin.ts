@@ -160,6 +160,9 @@ export function matchConstraints(
             return;
           }
         } else {
+          if (constraints.block_id?.sticky) {
+            constraints.block_id.lastIndex = 0;
+          }
           tempMatches = payload.block_id.match(constraints.block_id);
 
           if (tempMatches !== null) {
@@ -177,6 +180,9 @@ export function matchConstraints(
             return;
           }
         } else {
+          if (constraints.action_id?.sticky) {
+            constraints.action_id.lastIndex = 0;
+          }
           tempMatches = payload.action_id.match(constraints.action_id);
 
           if (tempMatches !== null) {
@@ -205,6 +211,9 @@ export function matchConstraints(
           return;
         }
       } else {
+        if (constraints.callback_id?.sticky) {
+          constraints.callback_id.lastIndex = 0;
+        }
         tempMatches = callbackId.match(constraints.callback_id);
 
         if (tempMatches !== null) {
@@ -243,6 +252,9 @@ export function matchMessage(
         return;
       }
     } else {
+      if (pattern?.sticky) {
+        pattern.lastIndex = 0;
+      }
       tempMatches = event.text.match(pattern);
 
       if (tempMatches !== null) {
@@ -296,6 +308,9 @@ export function matchEventType(pattern: EventTypePattern): Middleware<SlackEvent
         return;
       }
     } else {
+      if (pattern?.sticky) {
+        pattern.lastIndex = 0;
+      }
       tempMatches = event.type.match(pattern);
 
       if (tempMatches !== null) {
