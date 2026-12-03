@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { parse as qsParse } from 'node:querystring';
 import type { Logger } from '@slack/logger';
+import bytes from 'bytes';
 import rawBody, { type RawBodyError } from 'raw-body';
 import { AuthorizationError, type CodedError, HTTPReceiverDeferredRequestError } from '../errors';
 import type { BufferedIncomingMessage } from './BufferedIncomingMessage';
@@ -16,6 +17,34 @@ export const isRawBodyError = (error: unknown): error is RawBodyError => {
   }
   const e = error as RawBodyError;
   return typeof e.type === 'string' && typeof e.statusCode === 'number';
+};
+
+/**
+ * Rejects a request body that was already read into memory before Bolt saw it, when it is larger than `bodyLimit`.
+ * Some environments, like Google Cloud Functions and Cloud Run with `@google-cloud/functions-framework`, set
+ * `req.rawBody` before the receiver runs, so `raw-body` never reads the stream and its `limit` never applies.
+ * This throws the same `entity.too.large` error that `raw-body` would, so receivers respond with a `413`.
+ * The limit is parsed the same way `raw-body` parses it: a number of bytes, or a `bytes`-style string like `'4mb'`.
+ */
+export const assertPreBufferedBodyWithinLimit = (body: Buffer | string, bodyLimit?: number | string): void => {
+  if (bodyLimit === undefined) {
+    return;
+  }
+  const limit = bytes.parse(bodyLimit);
+  if (limit === null) {
+    return;
+  }
+  const length = typeof body === 'string' ? Buffer.byteLength(body) : body.length;
+  if (length > limit) {
+    const error = new Error('request entity too large') as RawBodyError;
+    error.type = 'entity.too.large';
+    error.status = 413;
+    error.statusCode = 413;
+    error.expected = length;
+    error.length = length;
+    error.limit = limit;
+    throw error;
+  }
 };
 
 export const extractRetryNumFromHTTPRequest = (req: IncomingMessage): number | undefined => {
@@ -129,6 +158,7 @@ export const bufferIncomingMessage = async (
   bodyLimit?: number | string,
 ): Promise<BufferedIncomingMessage> => {
   if (isBufferedIncomingMessage(req)) {
+    assertPreBufferedBodyWithinLimit(req.rawBody, bodyLimit);
     return req;
   }
   const bufferedRequest = req as BufferedIncomingMessage;
