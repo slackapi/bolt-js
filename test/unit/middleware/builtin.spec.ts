@@ -317,6 +317,30 @@ describe('Built-in global middleware', () => {
         await builtins.matchCommandName('/will-not-match')(args);
         assert.strictEqual(args.next.mock.callCount(), 0);
       });
+
+      it('should match the same command every time when the pattern carries the g flag', async () => {
+        const middleware = builtins.matchCommandName(/hi/g);
+
+        const args1 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+
+      it('should match the same command every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchCommandName(/\/hi/y);
+
+        const args1 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
     });
 
     describe('onlyEvents', () => {

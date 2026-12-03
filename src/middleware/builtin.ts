@@ -274,6 +274,9 @@ function matchesPattern(pattern: string | RegExp, candidate: string): boolean {
   if (typeof pattern === 'string') {
     return pattern === candidate;
   }
+  if (pattern.global || pattern.sticky) {
+    pattern.lastIndex = 0;
+  }
   return pattern.test(candidate);
 }
 
