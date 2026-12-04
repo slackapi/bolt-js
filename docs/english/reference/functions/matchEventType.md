@@ -4,7 +4,7 @@
 function matchEventType(pattern): Middleware<SlackEventMiddlewareArgs>;
 ```
 
-Defined in: [src/middleware/builtin.ts:283](https://github.com/slackapi/bolt-js/blob/main/src/middleware/builtin.ts#L283)
+Defined in: [src/middleware/builtin.ts:293](https://github.com/slackapi/bolt-js/blob/main/src/middleware/builtin.ts#L293)
 
 ## Parameters
 
