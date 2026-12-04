@@ -1,46 +1,46 @@
 # RequestVerificationOptions
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:242](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L242)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:262](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L262)
 
 ## Properties
 
 ### bodyLimit?
 
 ```ts
-optional bodyLimit?: string | number;
+bodyLimit?: string | number;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:247](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L247)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:267](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L267)
 
 ***
 
 ### enabled?
 
 ```ts
-optional enabled?: boolean;
+enabled?: boolean;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:243](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L243)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:263](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L263)
 
 ***
 
 ### logger?
 
 ```ts
-optional logger?: Logger;
+logger?: Logger;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:246](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L246)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:266](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L266)
 
 ***
 
 ### nowMilliseconds?
 
 ```ts
-optional nowMilliseconds?: () => number;
+nowMilliseconds?: () => number;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:245](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L245)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:265](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L265)
 
 #### Returns
 
@@ -54,4 +54,4 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:245](https://github.com/slacka
 signingSecret: string;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:244](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L244)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:264](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L264)

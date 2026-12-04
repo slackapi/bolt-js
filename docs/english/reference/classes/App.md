@@ -68,7 +68,7 @@ Logger
 get webClientOptions(): WebClientOptions;
 ```
 
-Defined in: [src/App.ts:493](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L493)
+Defined in: [src/App.ts:496](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L496)
 
 ##### Returns
 
@@ -84,7 +84,7 @@ Defined in: [src/App.ts:493](https://github.com/slackapi/bolt-js/blob/main/src/A
 action<Action, MiddlewareCustomContext>(actionId, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:735](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L735)
+Defined in: [src/App.ts:738](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L738)
 
 ##### Type Parameters
 
@@ -116,7 +116,7 @@ Defined in: [src/App.ts:735](https://github.com/slackapi/bolt-js/blob/main/src/A
 action<Action, Constraints, MiddlewareCustomContext>(constraints, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:742](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L742)
+Defined in: [src/App.ts:745](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L745)
 
 ##### Type Parameters
 
@@ -156,7 +156,7 @@ Defined in: [src/App.ts:742](https://github.com/slackapi/bolt-js/blob/main/src/A
 assistant(assistant): this;
 ```
 
-Defined in: [src/App.ts:514](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L514)
+Defined in: [src/App.ts:517](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L517)
 
 Register Assistant middleware
 
@@ -180,7 +180,7 @@ global assistant middleware function
 command<MiddlewareCustomContext>(commandName, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:788](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L788)
+Defined in: [src/App.ts:791](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L791)
 
 #### Type Parameters
 
@@ -212,7 +212,7 @@ Defined in: [src/App.ts:788](https://github.com/slackapi/bolt-js/blob/main/src/A
 error(errorHandler): void;
 ```
 
-Defined in: [src/App.ts:884](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L884)
+Defined in: [src/App.ts:887](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L887)
 
 ##### Parameters
 
@@ -230,7 +230,7 @@ Defined in: [src/App.ts:884](https://github.com/slackapi/bolt-js/blob/main/src/A
 error(errorHandler): void;
 ```
 
-Defined in: [src/App.ts:885](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L885)
+Defined in: [src/App.ts:888](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L888)
 
 ##### Parameters
 
@@ -252,7 +252,7 @@ Defined in: [src/App.ts:885](https://github.com/slackapi/bolt-js/blob/main/src/A
 event<EventType, MiddlewareCustomContext>(eventName, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:577](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L577)
+Defined in: [src/App.ts:580](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L580)
 
 ##### Type Parameters
 
@@ -284,7 +284,7 @@ Defined in: [src/App.ts:577](https://github.com/slackapi/bolt-js/blob/main/src/A
 event<EventType, MiddlewareCustomContext>(eventName, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:581](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L581)
+Defined in: [src/App.ts:584](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L584)
 
 ##### Type Parameters
 
@@ -324,7 +324,7 @@ function(
 ): this;
 ```
 
-Defined in: [src/App.ts:528](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L528)
+Defined in: [src/App.ts:531](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L531)
 
 Register a listener for a custom function's execution.
 
@@ -363,7 +363,7 @@ Middleware handlers to call.
 function(callbackId, ...listeners): this;
 ```
 
-Defined in: [src/App.ts:533](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L533)
+Defined in: [src/App.ts:536](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L536)
 
 Register a listener for a custom function's execution.
 
@@ -398,7 +398,7 @@ Middleware handlers to call.
 init(): Promise<void>;
 ```
 
-Defined in: [src/App.ts:458](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L458)
+Defined in: [src/App.ts:461](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L461)
 
 #### Returns
 
@@ -414,7 +414,7 @@ Defined in: [src/App.ts:458](https://github.com/slackapi/bolt-js/blob/main/src/A
 message<MiddlewareCustomContext>(...listeners): void;
 ```
 
-Defined in: [src/App.ts:618](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L618)
+Defined in: [src/App.ts:621](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L621)
 
 ##### Type Parameters
 
@@ -440,7 +440,7 @@ Middlewares that process and react to a message event
 message<MiddlewareCustomContext>(pattern, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:627](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L627)
+Defined in: [src/App.ts:630](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L630)
 
 ##### Type Parameters
 
@@ -477,7 +477,7 @@ message<MiddlewareCustomContext>(
 ): void;
 ```
 
-Defined in: [src/App.ts:639](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L639)
+Defined in: [src/App.ts:642](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L642)
 
 ##### Type Parameters
 
@@ -517,7 +517,7 @@ Middlewares that process and react to the message events that matched the provid
 message<MiddlewareCustomContext>(filter, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:650](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L650)
+Defined in: [src/App.ts:653](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L653)
 
 ##### Type Parameters
 
@@ -550,7 +550,7 @@ Middlewares that process and react to the message events that matched the provid
 message<MiddlewareCustomContext>(...patternsOrMiddleware): void;
 ```
 
-Defined in: [src/App.ts:660](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L660)
+Defined in: [src/App.ts:663](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L663)
 
 This allows for further control of the filtering and response logic. Patterns and middlewares are processed in
 the order provided. If any patterns do not match, or a middleware does not call [AllMiddlewareArgs.next](../interfaces/AllMiddlewareArgs.md#next),
@@ -587,7 +587,7 @@ A mix of patterns and/or middlewares.
 options<Source, MiddlewareCustomContext>(actionId, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:801](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L801)
+Defined in: [src/App.ts:804](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L804)
 
 ##### Type Parameters
 
@@ -619,7 +619,7 @@ Defined in: [src/App.ts:801](https://github.com/slackapi/bolt-js/blob/main/src/A
 options<Source, MiddlewareCustomContext>(constraints, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:809](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L809)
+Defined in: [src/App.ts:812](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L812)
 
 ##### Type Parameters
 
@@ -653,7 +653,7 @@ Defined in: [src/App.ts:809](https://github.com/slackapi/bolt-js/blob/main/src/A
 processEvent(event): Promise<void>;
 ```
 
-Defined in: [src/App.ts:894](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L894)
+Defined in: [src/App.ts:897](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L897)
 
 Handles events from the receiver
 
@@ -677,7 +677,7 @@ Handles events from the receiver
 shortcut<Shortcut, MiddlewareCustomContext>(callbackId, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:682](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L682)
+Defined in: [src/App.ts:685](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L685)
 
 ##### Type Parameters
 
@@ -709,7 +709,7 @@ Defined in: [src/App.ts:682](https://github.com/slackapi/bolt-js/blob/main/src/A
 shortcut<Shortcut, Constraints, MiddlewareCustomContext>(constraints, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:689](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L689)
+Defined in: [src/App.ts:692](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L692)
 
 ##### Type Parameters
 
@@ -749,7 +749,7 @@ Defined in: [src/App.ts:689](https://github.com/slackapi/bolt-js/blob/main/src/A
 start(...args): Promise<Server<typeof IncomingMessage, typeof ServerResponse>>;
 ```
 
-Defined in: [src/App.ts:559](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L559)
+Defined in: [src/App.ts:562](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L562)
 
 Convenience method to call start on the receiver
 
@@ -759,7 +759,8 @@ TODO: should replace HTTPReceiver in type definition with a generic that is cons
 
 ##### args
 
-\[`string` \| `number` \| `ListenOptions`, `ServerOptions`\] \| \[\]
+  \| \[`portOrListenOptions`: `string` \| `number` \| `ListenOptions`, `httpsServerOptions?`: `ServerOptions`\]
+  \| \[\]
 
 receiver-specific start arguments
 
@@ -775,7 +776,7 @@ receiver-specific start arguments
 stop(...args): Promise<unknown>;
 ```
 
-Defined in: [src/App.ts:572](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L572)
+Defined in: [src/App.ts:575](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L575)
 
 #### Parameters
 
@@ -795,7 +796,7 @@ Defined in: [src/App.ts:572](https://github.com/slackapi/bolt-js/blob/main/src/A
 use<MiddlewareCustomContext>(m): this;
 ```
 
-Defined in: [src/App.ts:502](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L502)
+Defined in: [src/App.ts:505](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L505)
 
 Register a new middleware, processed in the order registered.
 
@@ -827,7 +828,7 @@ global middleware function
 view<ViewActionType, MiddlewareCustomContext>(callbackId, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:834](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L834)
+Defined in: [src/App.ts:837](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L837)
 
 ##### Type Parameters
 
@@ -859,7 +860,7 @@ Defined in: [src/App.ts:834](https://github.com/slackapi/bolt-js/blob/main/src/A
 view<ViewActionType, MiddlewareCustomContext>(constraints, ...listeners): void;
 ```
 
-Defined in: [src/App.ts:841](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L841)
+Defined in: [src/App.ts:844](https://github.com/slackapi/bolt-js/blob/main/src/App.ts#L844)
 
 ##### Type Parameters
 
