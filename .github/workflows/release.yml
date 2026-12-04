@@ -32,14 +32,28 @@ jobs:
       - name: Install dependencies
         run: npm ci --verbose
 
+      - name: Decide next version
+        id: version
+        run: |
+          title="chore: release"
+          if npx changeset status --output="${RUNNER_TEMP}/status.json"; then
+            next=$(jq -r '[.releases[] | select(.type != "none")][0].newVersion // empty' "${RUNNER_TEMP}/status.json")
+            if [ -n "$next" ]; then
+              title="chore: release bolt-js v${next}"
+            fi
+          else
+            echo "::warning::changeset status failed, using the default release title"
+          fi
+          echo "title=${title}" >> "$GITHUB_OUTPUT"
+
       - name: Create or update release PR
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          commit-message: "chore: release"
+          commit-message: ${{ steps.version.outputs.title }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           pr-draft: create
-          pr-title: "chore: release"
+          pr-title: ${{ steps.version.outputs.title }}
           version-script: npm run version
 
       - name: Check if publish is needed
