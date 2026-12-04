@@ -35,11 +35,12 @@ jobs:
       - name: Decide next version
         id: version
         run: |
-          npx changeset status --output="${RUNNER_TEMP}/status.json"
-          next=$(jq -r '.releases[0].newVersion // empty' "${RUNNER_TEMP}/status.json")
           title="chore: release"
-          if [ -n "$next" ]; then
-            title="chore: release bolt-js v${next}"
+          if npx changeset status --output="${RUNNER_TEMP}/status.json"; then
+            next=$(jq -r '[.releases[] | select(.type != "none")][0].newVersion // empty' "${RUNNER_TEMP}/status.json")
+            if [ -n "$next" ]; then
+              title="chore: release bolt-js v${next}"
+            fi
           fi
           echo "title=${title}" >> "$GITHUB_OUTPUT"
 
