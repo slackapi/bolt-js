@@ -29,3 +29,15 @@ const typedContextApp = new App<MyContext>();
 typedContextApp.use(async ({ context }) => {
   expectAssignable<MyContext>(context);
 });
+
+interface CustomContext {
+  requestLabel: string;
+}
+const documentedApp = new App<CustomContext>();
+documentedApp.use(async ({ context, next }) => {
+  context.requestLabel = 'incoming request';
+  await next();
+});
+documentedApp.event('app_mention', async ({ context, logger }) => {
+  logger.info(context.requestLabel.toUpperCase());
+});
