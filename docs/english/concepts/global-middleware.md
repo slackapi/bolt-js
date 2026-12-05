@@ -44,3 +44,35 @@ async function authWithAcme({ payload, client, context, next }) {
 
 app.use(authWithAcme);
 ```
+
+## TypeScript: custom context
+
+Use the `App` generic to describe properties that your middleware adds to `context`.
+The type is available in global middleware and listeners:
+
+```typescript
+import { App } from '@slack/bolt';
+
+interface CustomContext {
+  requestLabel: string;
+}
+
+const app = new App<CustomContext>({
+  token: process.env.SLACK_BOT_TOKEN,
+  signingSecret: process.env.SLACK_SIGNING_SECRET,
+});
+
+app.use(async ({ context, next }) => {
+  context.requestLabel = 'incoming request';
+  await next();
+});
+
+app.event('app_mention', async ({ context, logger }) => {
+  logger.info(context.requestLabel.toUpperCase());
+});
+```
+
+The generic only describes the type; it does not initialize the property. Register
+the middleware before listeners that use it, and ensure it sets the property for
+every request that reaches those listeners. Use an optional property and check it
+before use if it is not always set.
