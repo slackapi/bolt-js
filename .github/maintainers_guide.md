@@ -103,7 +103,7 @@ New official package versions are published when the release PR created from cha
 
 2. **Review the release PR**: Verify that the version bump matches expectations, `CHANGELOG` entries are clear, and CI checks pass.
 
-3. **Merge and approve**: Merge the release PR, then approve the publish workflow to release the package to npm. Once the package is on npm, approve the workflow again to create the tag and GitHub release. If that second approval is rejected or times out, re-run the "GitHub release" job from the same workflow run.
+3. **Merge and approve**: Merge the release PR, then approve the publish workflow to release the package to npm.
 
 4. **Update Milestones**: Close the relevant [Milestones](https://github.com/slackapi/bolt-js/milestones) and rename these to match the released package version. Open a new Milestone for the next version, e.g. `@slack/bolt@next`.
 
