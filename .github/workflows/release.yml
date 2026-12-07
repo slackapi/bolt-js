@@ -76,12 +76,48 @@ jobs:
     runs-on: ubuntu-latest
     environment: publish
     outputs:
-      message: ${{ steps.release.outputs.message }}
       published: ${{ steps.changesets.outputs.published }}
+    permissions:
+      contents: read
+      id-token: write # OIDC: https://docs.npmjs.com/trusted-publishers
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: npm ci --verbose
+
+      - name: Publish to npm
+        id: changesets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          touch "$CHANGESETS_OUTPUT"
+          npm run changeset -- publish
+          published=$(jq -s 'any(.type == "git-tag")' "$CHANGESETS_OUTPUT")
+          echo "published=${published}" >> "$GITHUB_OUTPUT"
+        env:
+          CHANGESETS_OUTPUT: ${{ runner.temp }}/changesets-output.ndjson
+
+  github-release:
+    name: GitHub release
+    if: needs.publish.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    needs: publish
+    environment: publish
+    outputs:
+      message: ${{ steps.release.outputs.message }}
       url: ${{ steps.release.outputs.url }}
     permissions:
-      contents: write
-      id-token: write # OIDC: https://docs.npmjs.com/trusted-publishers
+      contents: read
     steps:
       - name: Gather credentials
         id: credentials
@@ -96,43 +132,35 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: true
-          token: ${{ steps.credentials.outputs.token }}
+          persist-credentials: false
 
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 24
-          registry-url: "https://registry.npmjs.org"
-
-      - name: Install dependencies
-        run: npm ci --verbose
-
-      - name: Publish to npm and create GitHub releases
-        id: changesets
-        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
-        with:
-          create-github-releases: true
-          github-token: ${{ steps.credentials.outputs.token }}
-          publish-script: npm run changeset -- publish
-
-      - name: Get publication details
-        if: steps.changesets.outputs.published == 'true'
+      - name: Create GitHub release
         id: release
         run: |
-          url=$(gh release view --json url -q .url)
-          message=$(jq -r '[.[] | "\(.name)@\(.version)"] | join(", ")' <<< "$PUBLISHED_PACKAGES")
+          version=$(jq -r .version package.json)
+          if ! notes=$(awk -v heading="## ${version}" '
+            $0 == heading { found = 1; next }
+            found && /^```/ { fenced = !fenced }
+            found && !fenced && /^## / { exit }
+            found && (started || NF) { started = 1; print }
+            END { exit !found }
+          ' CHANGELOG.md); then
+            echo "::error::Missing the CHANGELOG entry for ${version}"
+            exit 1
+          fi
+          prerelease=$(jq -r '.version | contains("-")' package.json)
+          url=$(gh release create "v${version}" --notes "$notes" --prerelease="$prerelease" --target "$GITHUB_SHA" --title "v${version}")
+          message=$(jq -r '"\(.name)@\(.version)"' package.json)
           echo "url=${url}" >> "$GITHUB_OUTPUT"
           echo "message=${message}" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ steps.credentials.outputs.token }}
-          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.published-packages }}
 
   notify:
     name: Notify
-    if: needs.publish.outputs.published == 'true' && github.repository == 'slackapi/bolt-js'
+    if: github.repository == 'slackapi/bolt-js'
     runs-on: ubuntu-latest
-    needs: publish
+    needs: github-release
     permissions:
       contents: read
     steps:
@@ -143,6 +171,6 @@ jobs:
           webhook: ${{ secrets.SLACK_RELEASE_ANNOUNCEMENTS_WEBHOOK_URL }}
           webhook-type: webhook-trigger
           payload: |
-            action_url: "${{ needs.publish.outputs.url }}"
-            message: "${{ needs.publish.outputs.message }}"
+            action_url: "${{ needs.github-release.outputs.url }}"
+            message: "${{ needs.github-release.outputs.message }}"
             repository: "${{ github.repository }}"
