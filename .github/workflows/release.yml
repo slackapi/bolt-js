@@ -90,7 +90,7 @@ jobs:
           node-version: 24
 
       - name: Install dependencies
-        run: npm ci --verbose
+        run: npm ci --ignore-scripts --verbose
 
       - name: Pack packages
         id: pack
@@ -145,7 +145,8 @@ jobs:
         if: steps.changesets.outputs.published == 'true'
         id: release
         run: |
-          url=$(gh release view --json url -q .url)
+          version=$(jq -r '.[0].version' <<< "$PUBLISHED_PACKAGES")
+          url=$(gh release view "v${version}" --json url -q .url)
           message=$(jq -r '[.[] | "\(.name)@\(.version)"] | join(", ")' <<< "$PUBLISHED_PACKAGES")
           echo "url=${url}" >> "$GITHUB_OUTPUT"
           echo "message=${message}" >> "$GITHUB_OUTPUT"
