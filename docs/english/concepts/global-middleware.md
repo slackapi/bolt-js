@@ -72,7 +72,7 @@ app.event('app_mention', async ({ context, logger }) => {
 });
 ```
 
-The generic only describes the type; it does not initialize the property. Register
-the middleware before listeners that use it, and ensure it sets the property for
-every request that reaches those listeners. Use an optional property and check it
-before use if it is not always set.
+The generic only describes the type and does not set the property. Make sure your
+middleware sets it on every request, and register it before any other global
+middleware that reads it. Use an optional property and check it before use if it
+is not always set.

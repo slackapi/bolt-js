@@ -1,4 +1,4 @@
-import { expectAssignable } from 'tsd';
+import { expectAssignable, expectType } from 'tsd';
 import App from '../../src/App';
 import { onlyCommands, onlyViewActions } from '../../src/middleware/builtin';
 
@@ -39,5 +39,6 @@ documentedApp.use(async ({ context, next }) => {
   await next();
 });
 documentedApp.event('app_mention', async ({ context, logger }) => {
+  expectType<string>(context.requestLabel);
   logger.info(context.requestLabel.toUpperCase());
 });
