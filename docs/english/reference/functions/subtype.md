@@ -4,7 +4,7 @@
 function subtype(subtype1): Middleware<SlackEventMiddlewareArgs<"message">>;
 ```
 
-Defined in: [src/middleware/builtin.ts:346](https://github.com/slackapi/bolt-js/blob/main/src/middleware/builtin.ts#L346)
+Defined in: [src/middleware/builtin.ts:356](https://github.com/slackapi/bolt-js/blob/main/src/middleware/builtin.ts#L356)
 
 Filters out any message events whose subtype does not match the provided subtype.
 

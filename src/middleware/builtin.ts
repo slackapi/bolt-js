@@ -160,7 +160,7 @@ export function matchConstraints(
             return;
           }
         } else {
-          tempMatches = payload.block_id.match(constraints.block_id);
+          tempMatches = matchRegExp(constraints.block_id, payload.block_id);
 
           if (tempMatches !== null) {
             context.blockIdMatches = tempMatches;
@@ -177,7 +177,7 @@ export function matchConstraints(
             return;
           }
         } else {
-          tempMatches = payload.action_id.match(constraints.action_id);
+          tempMatches = matchRegExp(constraints.action_id, payload.action_id);
 
           if (tempMatches !== null) {
             context.actionIdMatches = tempMatches;
@@ -205,7 +205,7 @@ export function matchConstraints(
           return;
         }
       } else {
-        tempMatches = callbackId.match(constraints.callback_id);
+        tempMatches = matchRegExp(constraints.callback_id, callbackId);
 
         if (tempMatches !== null) {
           context.callbackIdMatches = tempMatches;
@@ -240,11 +240,11 @@ export function matchMessage(
     // Filter out messages or app mentions that don't match any of the patterns. The first matching
     // pattern wins; for a matching RegExp its capture groups are exposed via context.matches.
     let matched = false;
-    for (const candidate of patterns) {
-      if (typeof candidate === 'string') {
-        matched = event.text.includes(candidate);
+    for (const pattern of patterns) {
+      if (typeof pattern === 'string') {
+        matched = event.text.includes(pattern);
       } else {
-        const tempMatches = event.text.match(candidate);
+        const tempMatches = matchRegExp(pattern, event.text);
         if (tempMatches !== null) {
           context.matches = tempMatches;
           matched = true;
@@ -281,7 +281,17 @@ function matchesPattern(pattern: string | RegExp, candidate: string): boolean {
   if (typeof pattern === 'string') {
     return pattern === candidate;
   }
+  if (pattern.global || pattern.sticky) {
+    pattern.lastIndex = 0;
+  }
   return pattern.test(candidate);
+}
+
+function matchRegExp(pattern: RegExp, candidate: string): RegExpMatchArray | null {
+  if (pattern.sticky) {
+    pattern.lastIndex = 0;
+  }
+  return candidate.match(pattern);
 }
 
 /*
@@ -300,7 +310,7 @@ export function matchEventType(pattern: EventTypePattern): Middleware<SlackEvent
         return;
       }
     } else {
-      tempMatches = event.type.match(pattern);
+      tempMatches = matchRegExp(pattern, event.type);
 
       if (tempMatches !== null) {
         context.matches = tempMatches;

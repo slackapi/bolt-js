@@ -347,6 +347,56 @@ describe('HTTPModuleFunctions', async () => {
       });
     });
 
+    describe('bufferIncomingMessage with a pre-set rawBody', async () => {
+      // Environments like Google Cloud Functions read the body before Bolt runs and set `req.rawBody`.
+      function preBuffered(body: string, headers: Record<string, unknown> = {}): IncomingMessage {
+        // biome-ignore lint/suspicious/noExplicitAny: mock requests can be anything
+        return { rawBody: Buffer.from(body), headers } as any as IncomingMessage;
+      }
+      it('should return a pre-set rawBody within the configured size limit', async () => {
+        const req = preBuffered('{"foo":"bar"}');
+        const result = await func.bufferIncomingMessage(req, 1024);
+        assert.equal(result.rawBody.toString(), '{"foo":"bar"}');
+      });
+      it('should reject a pre-set rawBody that exceeds the configured size limit with a 413 error', async () => {
+        const req = preBuffered('x'.repeat(1024));
+        await assert.rejects(func.bufferIncomingMessage(req, 128), (error) => {
+          assert.ok(func.isRawBodyError(error));
+          assert.equal(error.statusCode, 413);
+          assert.equal(error.type, 'entity.too.large');
+          return true;
+        });
+      });
+      it('should parse a string bodyLimit and reject an oversized pre-set rawBody with a 413 error', async () => {
+        const req = preBuffered('x'.repeat(1024));
+        await assert.rejects(func.bufferIncomingMessage(req, '128b'), (error) => {
+          assert.ok(func.isRawBodyError(error));
+          assert.equal(error.statusCode, 413);
+          return true;
+        });
+      });
+      it('should not enforce any limit on a pre-set rawBody when bodyLimit is omitted or Infinity', async () => {
+        assert.equal((await func.bufferIncomingMessage(preBuffered('x'.repeat(5000)))).rawBody.length, 5000);
+        assert.equal((await func.bufferIncomingMessage(preBuffered('x'.repeat(5000)), Infinity)).rawBody.length, 5000);
+      });
+      it('should reject an oversized pre-set rawBody with a 413 error before signature verification', async () => {
+        const req = preBuffered('x'.repeat(1024), {
+          'content-type': 'application/json',
+          'x-slack-signature': 'v0=invalid',
+          'x-slack-request-timestamp': `${Math.floor(Date.now() / 1000)}`,
+        });
+        const res = mockInstance(ServerResponse) as unknown as ServerResponse;
+        await assert.rejects(
+          func.parseAndVerifyHTTPRequest({ signingSecret: 'secret', bodyLimit: 128 }, req, res),
+          (e) => {
+            assert.ok(func.isRawBodyError(e));
+            assert.equal(e.statusCode, 413);
+            return true;
+          },
+        );
+      });
+    });
+
     describe('defaultBodyLimit', async () => {
       it('should default to 4 MB', async () => {
         assert.equal(func.defaultBodyLimit, 4 * 1024 * 1024);

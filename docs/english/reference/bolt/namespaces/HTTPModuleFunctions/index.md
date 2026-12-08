@@ -17,6 +17,7 @@ sidebar_label: "HTTPModuleFunctions"
 
 ## Functions
 
+- [assertPreBufferedBodyWithinLimit](functions/assertPreBufferedBodyWithinLimit.md)
 - [bufferIncomingMessage](functions/bufferIncomingMessage.md)
 - [buildContentResponse](functions/buildContentResponse.md)
 - [buildNoBodyResponse](functions/buildNoBodyResponse.md)
