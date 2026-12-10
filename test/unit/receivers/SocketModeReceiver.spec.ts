@@ -814,6 +814,33 @@ describe('SocketModeReceiver', () => {
       await receiver.stop();
       assert.ok(clientStub.disconnect.mock.callCount() > 0);
     });
+
+    it('should wait for SocketModeClient to disconnect', async () => {
+      let resolveDisconnect = () => {
+        throw new Error('SocketModeClient.disconnect() was not invoked');
+      };
+      const disconnect = mock.fn(
+        () =>
+          new Promise<void>((resolve) => {
+            resolveDisconnect = resolve;
+          }),
+      );
+      const SocketModeReceiver = importSocketModeReceiver(overrides);
+      const receiver = new SocketModeReceiver({ appToken: 'my-secret', logger: noopLogger });
+      receiver.client = Object.assign(mockInstance(SocketModeClient), { disconnect }) as unknown as SocketModeClient;
+
+      let stopped = false;
+      const stopPromise = receiver.stop().then(() => {
+        stopped = true;
+      });
+      await Promise.resolve();
+
+      assert.strictEqual(disconnect.mock.callCount(), 1);
+      assert.strictEqual(stopped, false);
+      resolveDisconnect();
+      await stopPromise;
+      assert.strictEqual(stopped, true);
+    });
   });
 
   describe('event', () => {
@@ -908,33 +935,6 @@ describe('SocketModeReceiver', () => {
       }
       assert.strictEqual(defaultProcessEventErrorHandlerSpy.mock.callCount(), 1);
       assert.strictEqual(slackRequestArgs.ack.mock.callCount(), 1);
-    });
-
-    it('should wait for SocketModeClient to disconnect', async () => {
-      const clientStub = sinon.createStubInstance(SocketModeClient);
-      let resolveDisconnect = () => {
-        throw new Error('SocketModeClient.disconnect() was not invoked');
-      };
-      clientStub.disconnect.callsFake(
-        () =>
-          new Promise<void>((resolve) => {
-            resolveDisconnect = resolve;
-          }),
-      );
-      const SocketModeReceiver = await importSocketModeReceiver(overrides);
-      const receiver = new SocketModeReceiver({ appToken: 'my-secret', logger: noopLogger });
-      receiver.client = clientStub as unknown as SocketModeClient;
-
-      let stopped = false;
-      const stopPromise = receiver.stop().then(() => {
-        stopped = true;
-      });
-      await Promise.resolve();
-
-      assert.isFalse(stopped);
-      resolveDisconnect();
-      await stopPromise;
-      assert.isTrue(stopped);
     });
   });
 });
