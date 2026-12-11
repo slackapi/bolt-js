@@ -1,4 +1,4 @@
-const { App, AwsLambdaReceiver } = require('@slack/bolt');
+import { App, AwsLambdaReceiver } from '@slack/bolt';
 
 // Initialize your custom receiver
 const awsLambdaReceiver = new AwsLambdaReceiver({
@@ -58,7 +58,7 @@ app.message('goodbye', async ({ message, say }) => {
 });
 
 // Handle the Lambda function event
-module.exports.handler = async (event, context, callback) => {
+export const handler = async (event, context, callback) => {
   const handler = await awsLambdaReceiver.start();
   return handler(event, context, callback);
 };
