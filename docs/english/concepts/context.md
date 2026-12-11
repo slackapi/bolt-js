@@ -4,6 +4,8 @@ All listeners have access to a `context` object, which can be used to enrich req
 
 `context` is just an object, so you can add to it by setting it to a modified version of itself.
 
+For TypeScript, see [typing custom context](/tools/bolt-js/concepts/global-middleware#typescript-custom-context).
+
 ## Example
 
 ```javascript
