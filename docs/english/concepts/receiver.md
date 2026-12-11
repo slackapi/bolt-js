@@ -62,7 +62,7 @@ app.use(async ({ logger, context, next }) => {
 You can find [more examples of extracting custom properties](https://github.com/slackapi/bolt-js/tree/%40slack/bolt%403.13.1/examples/custom-properties) from different types of receivers here.
 
 ```javascript
-import { createServer } from 'http';
+import { createServer } from 'node:http';
 import express from 'express';
 
 class SimpleReceiver {
