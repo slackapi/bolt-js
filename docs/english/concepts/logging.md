@@ -61,7 +61,7 @@ A very simple custom logger might ignore the name and level, and write all messa
 
 ```javascript
 import { App } from '@slack/bolt';
-import { createWriteStream } from 'fs';
+import { createWriteStream } from 'node:fs';
 const logWritable = createWriteStream('/var/my_log_file'); // Not shown: close this stream
 
 const app = new App({
