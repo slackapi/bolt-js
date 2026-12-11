@@ -31,7 +31,7 @@ Use the `customPropertiesExtractor` option to extract custom properties from inc
 This is particularly useful for extracting HTTP headers that you want to propagate to other services, for example, if you need to propagate a header for distributed tracing.
 
 ```javascript
-const { App, HTTPReceiver } = require('@slack/bolt');
+import { App, HTTPReceiver } from '@slack/bolt';
 
 const app = new App({
   token: process.env.SLACK_BOT_TOKEN,
@@ -62,7 +62,7 @@ app.use(async ({ logger, context, next }) => {
 You can find [more examples of extracting custom properties](https://github.com/slackapi/bolt-js/tree/%40slack/bolt%403.13.1/examples/custom-properties) from different types of receivers here.
 
 ```javascript
-import { createServer } from 'http';
+import { createServer } from 'node:http';
 import express from 'express';
 
 class SimpleReceiver {
