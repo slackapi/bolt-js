@@ -814,6 +814,20 @@ describe('SocketModeReceiver', () => {
       await receiver.stop();
       assert.ok(clientStub.disconnect.mock.callCount() > 0);
     });
+
+    it('should wait for SocketModeClient to disconnect', async () => {
+      const SocketModeReceiver = importSocketModeReceiver(overrides);
+      const receiver = new SocketModeReceiver({ appToken: 'my-secret', logger: noopLogger });
+      let disconnected = false;
+      mock.method(receiver.client, 'disconnect', async () => {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        disconnected = true;
+      });
+
+      await receiver.stop();
+
+      assert.strictEqual(disconnected, true);
+    });
   });
 
   describe('event', () => {
