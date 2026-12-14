@@ -185,6 +185,22 @@ describe('Built-in global middleware', () => {
           }),
         ),
       );
+      it('should expose capture groups via context.matches when a RegExp in the array matches', async () => {
+        const ctx = { ...dummyContext };
+        const args = wrapMiddleware(createDummyMessageEventMiddlewareArgs({ text: 'hello bar' }), ctx);
+        await builtins.matchMessage(['foo', /nope/, /hello (\w+)/])(args);
+
+        assert.strictEqual(args.next.mock.callCount(), 1);
+        assert.deepStrictEqual(Array.from(ctx.matches ?? []), ['hello bar', 'bar']);
+      });
+      it('should stop at the first matching pattern', async () => {
+        const ctx = { ...dummyContext };
+        const args = wrapMiddleware(createDummyMessageEventMiddlewareArgs({ text: 'foobar' }), ctx);
+        await builtins.matchMessage(['foo', /bar/])(args);
+
+        assert.strictEqual(args.next.mock.callCount(), 1);
+        assert.ok(!('matches' in ctx));
+      });
     });
 
     it('should match the same message every time when the pattern carries the y flag', async () => {
