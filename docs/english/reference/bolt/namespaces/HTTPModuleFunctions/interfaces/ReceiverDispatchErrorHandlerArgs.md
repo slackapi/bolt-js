@@ -1,6 +1,6 @@
 # ReceiverDispatchErrorHandlerArgs
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:251](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L251)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:271](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L271)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:251](https://github.com/slacka
 error: CodedError | Error;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:252](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L252)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:272](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L272)
 
 ***
 
@@ -20,7 +20,7 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:252](https://github.com/slacka
 logger: Logger;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:253](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L253)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:273](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L273)
 
 ***
 
@@ -30,7 +30,7 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:253](https://github.com/slacka
 request: IncomingMessage;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:254](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L254)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:274](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L274)
 
 ***
 
@@ -40,4 +40,4 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:254](https://github.com/slacka
 response: ServerResponse;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:255](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L255)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:275](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L275)

@@ -4,7 +4,7 @@
 function bufferIncomingMessage(req, bodyLimit?): Promise<BufferedIncomingMessage>;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:127](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L127)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:146](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L146)
 
 ## Parameters
 

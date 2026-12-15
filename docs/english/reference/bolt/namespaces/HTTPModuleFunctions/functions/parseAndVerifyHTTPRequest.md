@@ -8,7 +8,7 @@ function parseAndVerifyHTTPRequest(
 ): Promise<BufferedIncomingMessage>;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:65](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L65)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:84](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L84)
 
 ## Parameters
 

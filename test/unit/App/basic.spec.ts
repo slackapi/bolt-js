@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { LogLevel } from '@slack/logger';
-import sinon from 'sinon';
 import { type CodedError, ErrorCode } from '../../../src/errors';
 import SocketModeReceiver from '../../../src/receivers/SocketModeReceiver';
 import {
@@ -9,6 +8,7 @@ import {
   createFakeLogger,
   FakeReceiver,
   importApp,
+  type MockFn,
   mergeOverrides,
   noop,
   noopMiddleware,
@@ -109,10 +109,10 @@ describe('App basic features', () => {
       });
     });
     it('should succeed with an authorize callback', async () => {
-      const authorizeCallback = sinon.fake();
+      const authorizeCallback: MockFn = mock.fn();
       const MockApp = importApp();
       new MockApp({ authorize: authorizeCallback, signingSecret: 'test-signing-secret' });
-      assert(authorizeCallback.notCalled, 'Should not call the authorize callback on instantiation');
+      assert(authorizeCallback.mock.callCount() === 0, 'Should not call the authorize callback on instantiation');
     });
     it('should fail without a token for single team authorization, authorize callback, nor oauth installer', async () => {
       const MockApp = importApp();
@@ -124,18 +124,18 @@ describe('App basic features', () => {
       }
     });
     it('should fail when both a token and authorize callback are specified', async () => {
-      const authorizeCallback = sinon.fake();
+      const authorizeCallback: MockFn = mock.fn();
       const MockApp = importApp();
       try {
         new MockApp({ token: '', authorize: authorizeCallback, signingSecret: 'test-signing-secret' });
         assert.fail();
       } catch (error) {
         assert.strictEqual((error as CodedError).code, ErrorCode.AppInitializationError);
-        assert(authorizeCallback.notCalled);
+        assert.strictEqual(authorizeCallback.mock.callCount(), 0);
       }
     });
     it('should fail when both a token is specified and OAuthInstaller is initialized', async () => {
-      const authorizeCallback = sinon.fake();
+      const authorizeCallback: MockFn = mock.fn();
       const MockApp = importApp();
       try {
         new MockApp({
@@ -148,11 +148,11 @@ describe('App basic features', () => {
         assert.fail();
       } catch (error) {
         assert.strictEqual((error as CodedError).code, ErrorCode.AppInitializationError);
-        assert(authorizeCallback.notCalled);
+        assert.strictEqual(authorizeCallback.mock.callCount(), 0);
       }
     });
     it('should fail when both a authorize callback is specified and OAuthInstaller is initialized', async () => {
-      const authorizeCallback = sinon.fake();
+      const authorizeCallback: MockFn = mock.fn();
       const MockApp = importApp();
       try {
         new MockApp({
@@ -165,7 +165,7 @@ describe('App basic features', () => {
         assert.fail();
       } catch (error) {
         assert.strictEqual((error as CodedError).code, ErrorCode.AppInitializationError);
-        assert(authorizeCallback.notCalled);
+        assert.strictEqual(authorizeCallback.mock.callCount(), 0);
       }
     });
     describe('with a custom receiver', () => {
@@ -220,8 +220,8 @@ describe('App basic features', () => {
       new MockApp({ token: '', signingSecret: 'test-signing-secret', socketMode: true, receiver: socketModeReceiver });
     });
     it('should initialize MemoryStore conversation store by default', async () => {
-      const fakeMemoryStore = sinon.fake();
-      const fakeConversationContext = sinon.fake.returns(noopMiddleware);
+      const fakeMemoryStore = mock.fn();
+      const fakeConversationContext = mock.fn(() => noopMiddleware);
       const overrides = mergeOverrides(
         withNoopAppMetadata(),
         withNoopWebClient(),
@@ -231,11 +231,11 @@ describe('App basic features', () => {
       const MockApp = importApp(overrides);
 
       new MockApp({ authorize: noop, signingSecret: 'test-signing-secret' });
-      assert(fakeMemoryStore.calledWithNew);
-      assert(fakeConversationContext.called);
+      assert.ok(fakeMemoryStore.mock.calls[0].target !== undefined);
+      assert.ok(fakeConversationContext.mock.callCount() > 0);
     });
     describe('conversation store', () => {
-      const fakeConversationContext = sinon.fake.returns(noopMiddleware);
+      const fakeConversationContext = mock.fn(() => noopMiddleware);
       const overrides = mergeOverrides(
         withNoopAppMetadata(),
         withNoopWebClient(),
@@ -244,14 +244,14 @@ describe('App basic features', () => {
       it('should initialize without a conversation store when option is false', async () => {
         const MockApp = importApp(overrides);
         new MockApp({ convoStore: false, authorize: noop, signingSecret: 'test-signing-secret' });
-        assert(fakeConversationContext.notCalled);
+        assert.strictEqual(fakeConversationContext.mock.callCount(), 0);
       });
       it('should initialize the conversation store', async () => {
         const dummyConvoStore = createFakeConversationStore();
         const MockApp = importApp(overrides);
         const app = new MockApp({ convoStore: dummyConvoStore, authorize: noop, signingSecret: 'test-signing-secret' });
         assert.ok(app instanceof MockApp);
-        assert(fakeConversationContext.firstCall.calledWith(dummyConvoStore));
+        assert.deepStrictEqual(fakeConversationContext.mock.calls[0].arguments, [dummyConvoStore]);
       });
     });
     describe('with custom redirectUri supplied', () => {
@@ -280,7 +280,7 @@ describe('App basic features', () => {
       });
     });
     it('with WebClientOptions', async () => {
-      const fakeConstructor = sinon.fake();
+      const fakeConstructor: MockFn = mock.fn();
       const overrides = mergeOverrides(withNoopAppMetadata(), {
         '@slack/web-api': {
           WebClient: class {
@@ -295,14 +295,94 @@ describe('App basic features', () => {
       const MockApp = importApp(overrides);
       const clientOptions = { slackApiUrl: 'proxy.slack.com' };
       new MockApp({ clientOptions, authorize: noop, signingSecret: 'test-signing-secret', logLevel: LogLevel.ERROR });
-      assert.ok(fakeConstructor.called);
-      const [token, options] = fakeConstructor.lastCall.args;
+      assert.ok(fakeConstructor.mock.callCount() > 0);
+      const lastCall = fakeConstructor.mock.calls.at(-1);
+      assert.ok(lastCall);
+      const [token, options] = lastCall.arguments;
       assert.strictEqual(token, undefined, 'token should be undefined');
       assert.strictEqual(clientOptions.slackApiUrl, options.slackApiUrl);
       assert.strictEqual(LogLevel.ERROR, options.logLevel, 'override logLevel');
     });
+    describe('with SLACK_API_URL environment variable', () => {
+      let originalSlackApiUrl: string | undefined;
+      beforeEach(() => {
+        originalSlackApiUrl = process.env.SLACK_API_URL;
+      });
+      afterEach(() => {
+        if (originalSlackApiUrl === undefined) {
+          delete process.env.SLACK_API_URL;
+        } else {
+          process.env.SLACK_API_URL = originalSlackApiUrl;
+        }
+      });
+
+      function createWebClientCapture() {
+        const fakeConstructor: MockFn = mock.fn();
+        const overrides = mergeOverrides(withNoopAppMetadata(), {
+          '@slack/web-api': {
+            WebClient: class {
+              // biome-ignore lint/suspicious/noExplicitAny: test overrides can be anything
+              public constructor(...args: any[]) {
+                fakeConstructor(...args);
+              }
+            },
+          },
+        });
+        return { fakeConstructor, MockApp: importApp(overrides) };
+      }
+
+      it('should use SLACK_API_URL when clientOptions is omitted', async () => {
+        process.env.SLACK_API_URL = 'https://qa.slack.com/api/';
+        const { fakeConstructor, MockApp } = createWebClientCapture();
+        new MockApp({ authorize: noop, signingSecret: 'test-signing-secret', logLevel: LogLevel.ERROR });
+        const lastCall = fakeConstructor.mock.calls.at(-1);
+        assert.ok(lastCall);
+        const [, options] = lastCall.arguments;
+        assert.strictEqual(options.slackApiUrl, 'https://qa.slack.com/api/');
+      });
+
+      it('should use SLACK_API_URL when clientOptions has no slackApiUrl', async () => {
+        process.env.SLACK_API_URL = 'https://qa.slack.com/api/';
+        const { fakeConstructor, MockApp } = createWebClientCapture();
+        new MockApp({
+          clientOptions: {},
+          authorize: noop,
+          signingSecret: 'test-signing-secret',
+          logLevel: LogLevel.ERROR,
+        });
+        const lastCall = fakeConstructor.mock.calls.at(-1);
+        assert.ok(lastCall);
+        const [, options] = lastCall.arguments;
+        assert.strictEqual(options.slackApiUrl, 'https://qa.slack.com/api/');
+      });
+
+      it('should prefer explicit clientOptions.slackApiUrl over SLACK_API_URL', async () => {
+        process.env.SLACK_API_URL = 'https://qa.slack.com/api/';
+        const { fakeConstructor, MockApp } = createWebClientCapture();
+        new MockApp({
+          clientOptions: { slackApiUrl: 'https://custom.slack.com/api/' },
+          authorize: noop,
+          signingSecret: 'test-signing-secret',
+          logLevel: LogLevel.ERROR,
+        });
+        const lastCall = fakeConstructor.mock.calls.at(-1);
+        assert.ok(lastCall);
+        const [, options] = lastCall.arguments;
+        assert.strictEqual(options.slackApiUrl, 'https://custom.slack.com/api/');
+      });
+
+      it('should not set slackApiUrl when SLACK_API_URL is empty', async () => {
+        process.env.SLACK_API_URL = '';
+        const { fakeConstructor, MockApp } = createWebClientCapture();
+        new MockApp({ authorize: noop, signingSecret: 'test-signing-secret', logLevel: LogLevel.ERROR });
+        const lastCall = fakeConstructor.mock.calls.at(-1);
+        assert.ok(lastCall);
+        const [, options] = lastCall.arguments;
+        assert.strictEqual(options.slackApiUrl, undefined);
+      });
+    });
     describe('with auth.test failure', () => {
-      const fakeConstructor = sinon.fake();
+      const fakeConstructor: MockFn = mock.fn();
       const exception = 'This API method call should not be performed';
       const overrides = mergeOverrides(withNoopAppMetadata(), {
         '@slack/web-api': {
@@ -426,9 +506,9 @@ describe('App basic features', () => {
       const fakeReceiver = new FakeReceiver();
       const MockApp = importApp();
       const app = new MockApp({ receiver: fakeReceiver, authorize: noop });
-      fakeReceiver.start = sinon.fake.returns(sinon.promise().resolve(dummyReturn));
+      fakeReceiver.start.mock.mockImplementation(async () => dummyReturn);
       await app.start(1337);
-      assert.deepEqual(fakeReceiver.start.firstCall.args, [1337]);
+      assert.deepEqual(fakeReceiver.start.mock.calls[0].arguments, [1337]);
     });
   });
 
@@ -438,13 +518,13 @@ describe('App basic features', () => {
       const dummyParams = [Symbol(), Symbol()];
       const fakeReceiver = new FakeReceiver();
       const MockApp = importApp();
-      fakeReceiver.stop = sinon.fake.returns(sinon.promise().resolve(dummyReturn));
+      fakeReceiver.stop.mock.mockImplementation(async () => dummyReturn);
 
       const app = new MockApp({ receiver: fakeReceiver, authorize: noop });
       const actualReturn = await app.stop(...dummyParams);
 
       assert.deepEqual(actualReturn, dummyReturn);
-      assert.deepEqual(fakeReceiver.stop.firstCall.args, dummyParams as unknown);
+      assert.deepEqual(fakeReceiver.stop.mock.calls[0].arguments, dummyParams as unknown);
     });
   });
 });
