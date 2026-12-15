@@ -299,6 +299,7 @@ export default class AwsLambdaReceiver implements Receiver {
           };
         }
       } catch (err) {
+        clearTimeout(noAckTimeoutId);
         this.logger.error('An unhandled error occurred while Bolt processed an event');
         this.logger.debug(`Error details: ${err}, storedResponse: ${storedResponse}`);
         return { statusCode: 500, body: 'Internal server error' };

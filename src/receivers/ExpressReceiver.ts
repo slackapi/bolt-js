@@ -348,7 +348,6 @@ export default class ExpressReceiver implements Receiver {
         response: res,
         storedResponse: ack.storedResponse,
       });
-      // The default error handler can end the response with a 500 and return false.
       if (acknowledgedByHandler || res.writableEnded) {
         ack.ack();
       }

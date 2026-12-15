@@ -101,14 +101,16 @@ describe('AwsLambdaReceiver', () => {
     assert.equal(response2.statusCode, 200);
   });
 
-  it('should return a 500 if customPropertiesExtractor throws', async () => {
+  it('should return a 500 without an ack timeout error if customPropertiesExtractor throws', async () => {
+    const delay = 10;
+    const logger = createFakeLogger();
     const awsReceiver = new AwsLambdaReceiver({
       signingSecret: 'my-secret',
-      logger: createFakeLogger(),
+      logger,
       customPropertiesExtractor: () => {
         throw new Error('extractor failed');
       },
-      unhandledRequestTimeoutMillis: 1,
+      unhandledRequestTimeoutMillis: delay,
     });
     const handler = awsReceiver.toHandler();
     const timestamp = Math.floor(Date.now() / 1000);
@@ -117,6 +119,10 @@ describe('AwsLambdaReceiver', () => {
     const awsEvent = createDummyAWSPayload(body, timestamp);
     const response = await handler(awsEvent, {});
     assert.equal(response.statusCode, 500);
+    await new Promise((res) => {
+      setTimeout(res, delay + 2);
+    });
+    assert.strictEqual(logger.error.mock.callCount(), 1);
   });
 
   it('should accept proxy events with lowercase header properties', async () => {
