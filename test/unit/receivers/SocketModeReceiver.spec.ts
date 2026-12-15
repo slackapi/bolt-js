@@ -904,9 +904,10 @@ describe('SocketModeReceiver', () => {
       const slackRequestArgs = { body: {}, ack: mock.fn() };
       receiver.client.emit('slack_event', slackRequestArgs);
 
-      while (defaultProcessEventErrorHandlerSpy.mock.callCount() === 0) {
+      for (let i = 0; i < 20 && defaultProcessEventErrorHandlerSpy.mock.callCount() === 0; i += 1) {
         await delay(50);
       }
+      assert.strictEqual(defaultProcessEventErrorHandlerSpy.mock.callCount(), 1);
       assert.strictEqual(defaultProcessEventErrorHandlerSpy.mock.calls[0].arguments[0].error, failure);
       assert.strictEqual(processStub.mock.callCount(), 0);
       assert.strictEqual(slackRequestArgs.ack.mock.callCount(), 0);
