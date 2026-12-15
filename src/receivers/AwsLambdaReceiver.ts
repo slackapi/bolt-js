@@ -282,11 +282,11 @@ export default class AwsLambdaReceiver implements Receiver {
         },
         retryNum: this.getHeaderValue(awsEvent.headers, 'X-Slack-Retry-Num') as number | undefined,
         retryReason: this.getHeaderValue(awsEvent.headers, 'X-Slack-Retry-Reason'),
-        customProperties: this.customPropertiesExtractor(awsEvent),
       };
 
       // Send the event to the app for processing
       try {
+        event.customProperties = this.customPropertiesExtractor(awsEvent);
         await this.app?.processEvent(event);
         if (storedResponse !== undefined) {
           if (typeof storedResponse === 'string') {

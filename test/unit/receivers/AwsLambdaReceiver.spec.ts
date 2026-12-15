@@ -101,6 +101,24 @@ describe('AwsLambdaReceiver', () => {
     assert.equal(response2.statusCode, 200);
   });
 
+  it('should return a 500 if customPropertiesExtractor throws', async () => {
+    const awsReceiver = new AwsLambdaReceiver({
+      signingSecret: 'my-secret',
+      logger: createFakeLogger(),
+      customPropertiesExtractor: () => {
+        throw new Error('extractor failed');
+      },
+      unhandledRequestTimeoutMillis: 1,
+    });
+    const handler = awsReceiver.toHandler();
+    const timestamp = Math.floor(Date.now() / 1000);
+    const args = createDummyAppMentionEventMiddlewareArgs();
+    const body = JSON.stringify(args.body);
+    const awsEvent = createDummyAWSPayload(body, timestamp);
+    const response = await handler(awsEvent, {});
+    assert.equal(response.statusCode, 500);
+  });
+
   it('should accept proxy events with lowercase header properties', async () => {
     const awsReceiver = new AwsLambdaReceiver({
       signingSecret: 'my-secret',
