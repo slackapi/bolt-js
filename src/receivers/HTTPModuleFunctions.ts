@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { parse as qsParse } from 'node:querystring';
+import { Readable } from 'node:stream';
 import type { Logger } from '@slack/logger';
 import rawBody, { type RawBodyError } from 'raw-body';
 import { AuthorizationError, type CodedError, HTTPReceiverDeferredRequestError } from '../errors';
@@ -16,6 +17,24 @@ export const isRawBodyError = (error: unknown): error is RawBodyError => {
   }
   const e = error as RawBodyError;
   return typeof e.type === 'string' && typeof e.statusCode === 'number';
+};
+
+/**
+ * Rejects a request body that was already read into memory before Bolt saw it, when it is larger than `bodyLimit`.
+ * Some environments, like Google Cloud Functions and Cloud Run with `@google-cloud/functions-framework`, set
+ * `req.rawBody` before the receiver runs, so `raw-body` never reads the stream and its `limit` never applies.
+ * Passing the known `length` to `raw-body` makes it reject an oversized body before reading it, with the same
+ * `entity.too.large` error and limit parsing as the stream path, so receivers respond with a `413`.
+ */
+export const assertPreBufferedBodyWithinLimit = async (
+  body: Buffer | string,
+  bodyLimit?: number | string,
+): Promise<void> => {
+  if (bodyLimit === undefined) {
+    return;
+  }
+  const buffer = typeof body === 'string' ? Buffer.from(body) : body;
+  await rawBody(Readable.from(buffer), { limit: bodyLimit, length: buffer.length });
 };
 
 export const extractRetryNumFromHTTPRequest = (req: IncomingMessage): number | undefined => {
@@ -129,6 +148,7 @@ export const bufferIncomingMessage = async (
   bodyLimit?: number | string,
 ): Promise<BufferedIncomingMessage> => {
   if (isBufferedIncomingMessage(req)) {
+    await assertPreBufferedBodyWithinLimit(req.rawBody, bodyLimit);
     return req;
   }
   const bufferedRequest = req as BufferedIncomingMessage;

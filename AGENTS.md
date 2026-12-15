@@ -130,6 +130,7 @@ Listeners receive a single object with these properties (availability depends on
 8. **Prefer middleware for cross-cutting concerns** -- authorization, logging, validation, and feature-level request handling (like `Assistant`) all use the middleware pattern.
 9. **TypeScript types are part of the API** -- changes to exported types are breaking changes. Add type tests for new public types.
 10. **Every listener type needs four things:** type definitions, built-in middleware matchers, an App method, and tests.
+11. **Never edit `docs/english/reference/` by hand** -- typedoc generates it from `src/`. Change the doc comments in `src/` and regenerate with `npm run docs`.
 
 ## Adding a New Listener Type
 
@@ -173,7 +174,7 @@ test/types/         # tsd type tests
 
 - **Test files** use `*.spec.ts` suffix
 - **Assertions** use `node:assert/strict` (`import assert from 'node:assert/strict'`)
-- **Mocking** uses sinon (`stub`, `spy`, `fake`) and proxyquire for module-level dependency replacement
+- **Mocking** uses `node:test` mocks (`mock.fn()`, `mock.method()`, and `mockInstance()` from `test/unit/helpers`) and proxyquire for module-level dependency replacement
 - **Test runner** is `node:test`; import `describe`, `it`, and hooks from `node:test` in each spec
 - **Test config** is the `node --test` flags in the `test:unit` script of `package.json`
 - **Where to put new tests:** Mirror the source structure. For `src/Foo.ts`, add `test/unit/Foo.spec.ts`. For `src/receivers/Bar.ts`, add `test/unit/receivers/Bar.spec.ts`.

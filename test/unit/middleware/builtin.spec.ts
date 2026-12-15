@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { beforeEach, describe, it } from 'node:test';
-import sinon from 'sinon';
 import { expectType } from 'tsd';
 import { type CodedError, ErrorCode } from '../../../src/errors';
 import { isSlackEventMiddlewareArgsOptions } from '../../../src/middleware/builtin';
@@ -9,10 +8,12 @@ import type { Context, SlackEventMiddlewareArgs, SlackEventMiddlewareArgsOptions
 import {
   createDummyAppHomeOpenedEventMiddlewareArgs,
   createDummyAppMentionEventMiddlewareArgs,
+  createDummyBlockActionEventMiddlewareArgs,
   createDummyCommandMiddlewareArgs,
   createDummyMemberChannelEventMiddlewareArgs,
   createDummyMessageEventMiddlewareArgs,
   createDummyReactionAddedEventMiddlewareArgs,
+  createDummyViewSubmissionMiddlewareArgs,
   type Override,
   proxyquire,
   wrapMiddleware,
@@ -49,7 +50,7 @@ describe('Built-in global middleware', () => {
         const args = wrapMiddleware(event, ctx);
         await middleware(args);
 
-        sinon.assert.calledOnce(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 1);
         // The following assertion(s) check behavior that is only targeted at RegExp patterns
         if (typeof pattern !== 'string') {
           if (ctx.matches !== undefined) {
@@ -72,7 +73,7 @@ describe('Built-in global middleware', () => {
         const args = wrapMiddleware(event, ctx);
         await middleware(args);
 
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
         assert.ok(!('matches' in ctx));
       };
     }
@@ -150,6 +151,18 @@ describe('Built-in global middleware', () => {
       );
     });
 
+    it('should match the same message every time when the pattern carries the y flag', async () => {
+      const middleware = builtins.matchMessage(/foo/y);
+
+      const args1 = wrapMiddleware(createDummyMessageEventMiddlewareArgs({ text: 'foobar' }), { ...dummyContext });
+      await middleware(args1);
+      assert.strictEqual(args1.next.mock.callCount(), 1);
+
+      const args2 = wrapMiddleware(createDummyMessageEventMiddlewareArgs({ text: 'foobar' }), { ...dummyContext });
+      await middleware(args2);
+      assert.strictEqual(args2.next.mock.callCount(), 1);
+    });
+
     describe('directMention()', () => {
       it('should bail when the context does not provide a bot user ID', async () => {
         const ctx = { ...dummyContext };
@@ -175,7 +188,7 @@ describe('Built-in global middleware', () => {
 
         await builtins.directMention(args);
 
-        sinon.assert.calledOnce(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 1);
       });
 
       it('should not match message events that do not mention the bot user ID', async () => {
@@ -186,7 +199,7 @@ describe('Built-in global middleware', () => {
 
         await builtins.directMention(args);
 
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
 
       it('should not match message events that mention the bot user ID NOT at the beginning of message text', async () => {
@@ -197,7 +210,7 @@ describe('Built-in global middleware', () => {
 
         await builtins.directMention(args);
 
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
 
       it('should not match message events which do not have text (block kit)', async () => {
@@ -207,7 +220,7 @@ describe('Built-in global middleware', () => {
 
         await builtins.directMention(args);
 
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
 
       it('should not match message events that contain a link to a conversation at the beginning', async () => {
@@ -218,7 +231,7 @@ describe('Built-in global middleware', () => {
 
         await builtins.directMention(args);
 
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
     });
 
@@ -228,7 +241,7 @@ describe('Built-in global middleware', () => {
         const ctx = { ...dummyContext, botUserId: fakeBotUserId, botId: fakeBotUserId };
         const args = wrapMiddleware(createDummyCommandMiddlewareArgs(), ctx);
         await builtins.ignoreSelf(args);
-        sinon.assert.calledOnce(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 1);
       });
 
       it('should ignore message events identified as a bot message from the same bot ID as this app', async () => {
@@ -249,21 +262,21 @@ describe('Built-in global middleware', () => {
           ctx,
         );
         await builtins.ignoreSelf(args);
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
 
       it('should ignore events with only a botUserId', async () => {
         const ctx = { ...dummyContext, botUserId: fakeBotUserId };
         const args = wrapMiddleware(createDummyReactionAddedEventMiddlewareArgs({ user: fakeBotUserId }), ctx);
         await builtins.ignoreSelf(args);
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
 
       it('should ignore events that match own app', async () => {
         const ctx = { ...dummyContext, botUserId: fakeBotUserId, botId: fakeBotUserId };
         const args = wrapMiddleware(createDummyReactionAddedEventMiddlewareArgs({ user: fakeBotUserId }), ctx);
         await builtins.ignoreSelf(args);
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
 
       it('should not filter `member_joined_channel` and `member_left_channel` events originating from own app', async () => {
@@ -276,7 +289,7 @@ describe('Built-in global middleware', () => {
 
         await Promise.all(listOfFakeArgs.map(builtins.ignoreSelf));
         for (const args of listOfFakeArgs) {
-          sinon.assert.calledOnce(args.next);
+          assert.strictEqual(args.next.mock.callCount(), 1);
         }
       });
     });
@@ -286,14 +299,14 @@ describe('Built-in global middleware', () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyCommandMiddlewareArgs(), ctx);
         await builtins.onlyCommands(args);
-        sinon.assert.calledOnce(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 1);
       });
 
       it('should ignore non-command payloads', async () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyReactionAddedEventMiddlewareArgs(), ctx);
         await builtins.onlyCommands(args);
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
     });
 
@@ -302,21 +315,83 @@ describe('Built-in global middleware', () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), ctx);
         await builtins.matchCommandName('/hi')(args);
-        sinon.assert.calledOnce(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 1);
       });
 
       it('should continue middleware processing for requests that match a pattern', async () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), ctx);
         await builtins.matchCommandName(/h/)(args);
-        sinon.assert.calledOnce(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 1);
       });
 
       it('should skip other requests', async () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), ctx);
         await builtins.matchCommandName('/will-not-match')(args);
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
+      });
+
+      it('should match the same command every time when the pattern carries the g flag', async () => {
+        const middleware = builtins.matchCommandName(/hi/g);
+
+        const args1 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+
+      it('should match the same command every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchCommandName(/\/hi/y);
+
+        const args1 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+    });
+
+    describe('matchConstraints', () => {
+      it('should match the same block_id every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchConstraints({ block_id: /block_id/y });
+
+        const args1 = wrapMiddleware(createDummyBlockActionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyBlockActionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+
+      it('should match the same action_id every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchConstraints({ action_id: /action_id/y });
+
+        const args1 = wrapMiddleware(createDummyBlockActionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyBlockActionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+
+      it('should match the same callback_id every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchConstraints({ callback_id: /Cb1234/y });
+
+        const args1 = wrapMiddleware(createDummyViewSubmissionMiddlewareArgs(), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyViewSubmissionMiddlewareArgs(), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
       });
     });
 
@@ -325,14 +400,14 @@ describe('Built-in global middleware', () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyAppMentionEventMiddlewareArgs(), ctx);
         await builtins.onlyEvents(args);
-        sinon.assert.calledOnce(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 1);
       });
 
       it('should skip other requests', async () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), ctx);
         await builtins.onlyEvents(args);
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
     });
 
@@ -341,7 +416,7 @@ describe('Built-in global middleware', () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyAppMentionEventMiddlewareArgs(), ctx);
         await builtins.matchEventType('app_mention')(args);
-        sinon.assert.calledOnce(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 1);
       });
 
       it('should continue middleware processing for if RegExp match occurs on event type', async () => {
@@ -350,23 +425,35 @@ describe('Built-in global middleware', () => {
         const appHomeArgs = wrapMiddleware(createDummyAppHomeOpenedEventMiddlewareArgs(), ctx);
         const middleware = builtins.matchEventType(/app_mention|app_home_opened/);
         await middleware(appMentionArgs);
-        sinon.assert.calledOnce(appMentionArgs.next);
+        assert.strictEqual(appMentionArgs.next.mock.callCount(), 1);
         await middleware(appHomeArgs);
-        sinon.assert.calledOnce(appHomeArgs.next);
+        assert.strictEqual(appHomeArgs.next.mock.callCount(), 1);
       });
 
       it('should skip non-matching event types', async () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyAppMentionEventMiddlewareArgs(), ctx);
         await builtins.matchEventType('app_home_opened')(args);
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
 
       it('should skip non-matching event types via RegExp', async () => {
         const ctx = { ...dummyContext };
         const args = wrapMiddleware(createDummyAppMentionEventMiddlewareArgs(), ctx);
         await builtins.matchEventType(/foo/)(args);
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
+      });
+
+      it('should match the same event type every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchEventType(/app_mention/y);
+
+        const args1 = wrapMiddleware(createDummyAppMentionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyAppMentionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
       });
     });
 
@@ -389,7 +476,7 @@ describe('Built-in global middleware', () => {
           ctx,
         );
         await builtins.subtype('bot_message')(args);
-        sinon.assert.calledOnce(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 1);
       });
 
       it('should skip non-matching message subtypes', async () => {
@@ -410,7 +497,7 @@ describe('Built-in global middleware', () => {
           ctx,
         );
         await builtins.subtype('me_message')(args);
-        sinon.assert.notCalled(args.next);
+        assert.strictEqual(args.next.mock.callCount(), 0);
       });
     });
   });

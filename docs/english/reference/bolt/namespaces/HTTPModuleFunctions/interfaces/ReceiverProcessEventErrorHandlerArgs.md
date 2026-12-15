@@ -1,6 +1,6 @@
 # ReceiverProcessEventErrorHandlerArgs
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:260](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L260)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:280](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L280)
 
 ## Properties
 
@@ -10,7 +10,7 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:260](https://github.com/slacka
 error: CodedError | Error;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:261](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L261)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:281](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L281)
 
 ***
 
@@ -20,7 +20,7 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:261](https://github.com/slacka
 logger: Logger;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:262](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L262)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:282](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L282)
 
 ***
 
@@ -30,7 +30,7 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:262](https://github.com/slacka
 request: IncomingMessage;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:263](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L263)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:283](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L283)
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:263](https://github.com/slacka
 response: ServerResponse;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:264](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L264)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:284](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L284)
 
 ***
 
@@ -50,4 +50,4 @@ Defined in: [src/receivers/HTTPModuleFunctions.ts:264](https://github.com/slacka
 storedResponse: any;
 ```
 
-Defined in: [src/receivers/HTTPModuleFunctions.ts:266](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L266)
+Defined in: [src/receivers/HTTPModuleFunctions.ts:286](https://github.com/slackapi/bolt-js/blob/main/src/receivers/HTTPModuleFunctions.ts#L286)

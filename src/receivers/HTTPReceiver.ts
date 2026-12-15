@@ -505,17 +505,15 @@ export default class HTTPReceiver implements Receiver {
         httpRequestBody: body,
         httpResponse: res,
       });
-      // Structure the ReceiverEvent
-      const event: ReceiverEvent = {
-        body,
-        ack: ack.bind(),
-        retryNum: httpFunc.extractRetryNumFromHTTPRequest(req),
-        retryReason: httpFunc.extractRetryReasonFromHTTPRequest(req),
-        customProperties: this.customPropertiesExtractor(bufferedReq),
-      };
 
-      // Send the event to the app for processing
       try {
+        const event: ReceiverEvent = {
+          body,
+          ack: ack.bind(),
+          retryNum: httpFunc.extractRetryNumFromHTTPRequest(req),
+          retryReason: httpFunc.extractRetryReasonFromHTTPRequest(req),
+          customProperties: this.customPropertiesExtractor(bufferedReq),
+        };
         await this.app?.processEvent(event);
         if (ack.storedResponse !== undefined) {
           // in the case of processBeforeResponse: true
@@ -530,9 +528,8 @@ export default class HTTPReceiver implements Receiver {
           response: res,
           storedResponse: ack.storedResponse,
         });
-        if (acknowledgedByHandler) {
-          // If the value is false, we don't touch the value as a race condition
-          // with ack() call may occur especially when processBeforeResponse: false
+        // The default error handler can end the response with a 500 and return false.
+        if (acknowledgedByHandler || res.writableEnded) {
           ack.ack();
         }
       }
@@ -552,6 +549,10 @@ export default class HTTPReceiver implements Receiver {
           `An unhandled error occurred while Bolt processed a request to the installation path (${e.message})`,
         );
         this.logger.debug(`Error details: ${e}`);
+        if (!res.writableEnded && !res.destroyed) {
+          if (!res.headersSent) res.writeHead(500);
+          res.end();
+        }
       }
     })();
   }
