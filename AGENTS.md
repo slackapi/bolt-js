@@ -33,7 +33,7 @@ npm run lint          # Biome check (formatting + linting)
 npm run lint:fix      # Biome auto-fix
 npm run test:unit     # Unit tests only (node:test)
 npm run test:coverage # Full pipeline with unit test coverage (latest Node only)
-npm run test:check    # Type-check unit test specs (tsc)
+npm run test:check    # Type-check unit tests (tsc)
 npm run test:types    # Type definition tests (tsd)
 npm run watch         # Watch mode for development (rebuilds on src/ changes)
 ```
@@ -114,7 +114,7 @@ Listeners receive a single object with these properties (availability depends on
 
 ## Code Conventions
 
-- **TypeScript** throughout. Compiler options in `tsconfig.json` (extends `@tsconfig/node20`, CommonJS output). `tsconfig.test.json` extends it to type-check the unit test specs without emitting.
+- **TypeScript** throughout. Compiler options in `tsconfig.json` (extends `@tsconfig/node20`, CommonJS output). `test/unit/tsconfig.json` extends it to type-check the unit tests without emitting.
 - **Biome** for formatting and linting. Configuration in `biome.json`.
 - **Testing:** See the Testing section below for test frameworks and conventions.
 
