@@ -226,6 +226,37 @@ describe('HTTPReceiver', () => {
   });
   describe('request handling', () => {
     describe('handleInstallPathRequest()', () => {
+      for (const state of ['not started', 'started', 'ended']) {
+        it(`should finish a failed installation request exactly once (response ${state})`, async () => {
+          const HTTPReceiver = importHTTPReceiver(overrides);
+          const receiver = new HTTPReceiver({
+            logger: noopLogger,
+            signingSecret: 'secret',
+            clientId: 'client',
+            clientSecret: 'client-secret',
+            stateSecret: 'state-secret',
+            installerOptions: {
+              installPathOptions: {
+                async beforeRedirection(_req, res) {
+                  if (state !== 'not started') res.writeHead(503);
+                  if (state === 'ended') res.end();
+                  throw new Error('install hook failed');
+                },
+              },
+            },
+          });
+          const req = Object.assign(mockInstance(IncomingMessage), { method: 'GET', url: '/slack/install' });
+          const res = new ServerResponse(req);
+          const end = mock.method(res, 'end');
+          receiver.requestListener(req, res);
+          await new Promise((resolve) => setImmediate(resolve));
+
+          assert.strictEqual(res.statusCode, state === 'not started' ? 500 : 503);
+          assert.strictEqual(res.writableEnded, true);
+          assert.strictEqual(end.mock.callCount(), 1);
+        });
+      }
+
       it('should invoke installer handleInstallPath if a request comes into the install path', async () => {
         const installProviderStub = mockInstance(InstallProvider);
         const HTTPReceiver = importHTTPReceiver(overrides);
@@ -643,6 +674,48 @@ describe('HTTPReceiver', () => {
       const fakeRes = mockInstance(ServerResponse) as unknown as ServerResponse;
 
       assert.throws(() => receiver.requestListener(fakeReq, fakeRes), HTTPReceiverDeferredRequestError);
+    });
+
+    describe('customPropertiesExtractor errors', () => {
+      for (const customHandler of [false, true]) {
+        it(`should use the ${customHandler ? 'custom' : 'default'} event error handler without timing out`, async (t) => {
+          t.mock.timers.enable({ apis: ['setTimeout'] });
+          const HTTPReceiver = importHTTPReceiver(overrides);
+          const failure = new Error('extractor failed');
+          const unhandledRequestHandler = mock.fn();
+          const receiver = new HTTPReceiver({
+            logger: noopLogger,
+            signingSecret: 'secret',
+            signatureVerification: false,
+            customPropertiesExtractor() {
+              throw failure;
+            },
+            processEventErrorHandler: customHandler
+              ? async ({ error, response }) => {
+                  assert.strictEqual(error, failure);
+                  response.writeHead(503).end();
+                  return true;
+                }
+              : undefined,
+            unhandledRequestHandler,
+            unhandledRequestTimeoutMillis: 100,
+          });
+          const req = Object.assign(mockInstance(IncomingMessage), {
+            method: 'POST',
+            url: '/slack/events',
+            headers: { 'content-type': 'application/json' },
+            rawBody: Buffer.from('{}'),
+          });
+          const res = new ServerResponse(req);
+          receiver.requestListener(req, res);
+          await new Promise((resolve) => setImmediate(resolve));
+
+          assert.strictEqual(res.statusCode, customHandler ? 503 : 500);
+          assert.strictEqual(res.writableEnded, true);
+          t.mock.timers.tick(100);
+          assert.strictEqual(unhandledRequestHandler.mock.callCount(), 0);
+        });
+      }
     });
 
     describe('ssl_check handling', () => {
