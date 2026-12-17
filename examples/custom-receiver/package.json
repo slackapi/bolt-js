@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@tsconfig/node20": "^20.1.11",
-    "@types/koa": "^3.0.4",
+    "@types/koa": "^3.0.5",
     "@types/node": "^24",
     "ts-node": "^10",
     "typescript": "7.0.2"
