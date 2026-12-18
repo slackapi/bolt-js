@@ -40,7 +40,7 @@ describe('Built-in global middleware', () => {
   });
   describe('matchMessage()', () => {
     function matchesPatternTestCase(
-      pattern: string | RegExp,
+      pattern: string | RegExp | (string | RegExp)[],
       event: SlackEventMiddlewareArgs<'message' | 'app_mention'>,
     ): () => Promise<void> {
       return async () => {
@@ -52,7 +52,7 @@ describe('Built-in global middleware', () => {
 
         assert.strictEqual(args.next.mock.callCount(), 1);
         // The following assertion(s) check behavior that is only targeted at RegExp patterns
-        if (typeof pattern !== 'string') {
+        if (typeof pattern !== 'string' && !Array.isArray(pattern)) {
           if (ctx.matches !== undefined) {
             assert.strictEqual(ctx.matches.length, 1);
           } else {
@@ -63,7 +63,7 @@ describe('Built-in global middleware', () => {
     }
 
     function notMatchesPatternTestCase(
-      pattern: string | RegExp,
+      pattern: string | RegExp | (string | RegExp)[],
       event: SlackEventMiddlewareArgs<'message' | 'app_mention'>,
     ): () => Promise<void> {
       return async () => {
@@ -149,6 +149,58 @@ describe('Built-in global middleware', () => {
           }),
         ),
       );
+    });
+
+    describe('using an array pattern', () => {
+      const pattern = ['foo', /bar/];
+      const matchingText = 'foobaz';
+      const nonMatchingText = 'apple';
+      it(
+        'should match message events with a pattern that matches',
+        matchesPatternTestCase(pattern, createDummyMessageEventMiddlewareArgs({ text: matchingText })),
+      );
+      it(
+        'should match app_mention events with a pattern that matches',
+        matchesPatternTestCase(pattern, createDummyAppMentionEventMiddlewareArgs({ text: matchingText })),
+      );
+      it(
+        'should filter out message events with a pattern that does not match',
+        notMatchesPatternTestCase(pattern, createDummyMessageEventMiddlewareArgs({ text: nonMatchingText })),
+      );
+      it(
+        'should filter out app_mention events with a pattern that does not match',
+        notMatchesPatternTestCase(pattern, createDummyAppMentionEventMiddlewareArgs({ text: nonMatchingText })),
+      );
+      it(
+        'should filter out message events which do not have text (block kit)',
+        notMatchesPatternTestCase(
+          pattern,
+          createDummyMessageEventMiddlewareArgs({
+            text: '',
+            blocks: [
+              {
+                type: 'divider',
+              },
+            ],
+          }),
+        ),
+      );
+      it('should expose capture groups via context.matches when a RegExp in the array matches', async () => {
+        const ctx = { ...dummyContext };
+        const args = wrapMiddleware(createDummyMessageEventMiddlewareArgs({ text: 'hello bar' }), ctx);
+        await builtins.matchMessage(['foo', /nope/, /hello (\w+)/])(args);
+
+        assert.strictEqual(args.next.mock.callCount(), 1);
+        assert.deepStrictEqual(Array.from(ctx.matches ?? []), ['hello bar', 'bar']);
+      });
+      it('should stop at the first matching pattern', async () => {
+        const ctx = { ...dummyContext };
+        const args = wrapMiddleware(createDummyMessageEventMiddlewareArgs({ text: 'foobar' }), ctx);
+        await builtins.matchMessage(['foo', /bar/])(args);
+
+        assert.strictEqual(args.next.mock.callCount(), 1);
+        assert.ok(!('matches' in ctx));
+      });
     });
 
     it('should match the same message every time when the pattern carries the y flag', async () => {
