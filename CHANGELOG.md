@@ -1,13 +1,36 @@
 # @slack/bolt
 
+## 5.2.1
+
+### Patch Changes
+
+- 551f9de: Update `@slack/oauth` to `^4.0.2`, so ES modules can import `ClearStateStore`, `FileInstallationStore`, `MemoryInstallationStore` and `defaultRenderHtmlForInstallPath` from `@slack/oauth` by name on Node.js 20 and 22. The [`@slack/oauth@4.0.2` release notes](https://github.com/slackapi/node-slack-sdk/releases/tag/%40slack%2Foauth%404.0.2) list every change.
+- 88eb619: Update `@slack/types` to `^3.5.0`, which adds the `citation`, `file`, `list_record`, `salesforce_data_field` and `tag` rich text elements and the `highlight`, `client_highlight` and `unlink` rich text styles. The [`@slack/types@3.5.0` release notes](https://github.com/slackapi/node-slack-sdk/releases/tag/%40slack%2Ftypes%403.5.0) list every change.
+- cc3fd38: Update `@slack/web-api` to `^8.9.0`, which adds 21 methods to `client`, including the `apps.collaborators.*`, `functions.distributions.permissions.*` and `workflows.triggers.permissions.*` families, and redacts secrets, webhook URLs and Socket Mode connection URLs from debug logs. The [`@slack/web-api@8.9.0` release notes](https://github.com/slackapi/node-slack-sdk/releases/tag/%40slack%2Fweb-api%408.9.0) list every change.
+- 625b1c2: `HTTPReceiver` now passes synchronous errors from `customPropertiesExtractor` to `processEventErrorHandler` instead of leaving an unhandled rejection. If the OAuth install handler fails, `HTTPReceiver` finishes the response and returns HTTP 500 when headers haven't been sent.
+- fea3d37: `ExpressReceiver`, `SocketModeReceiver` and `AwsLambdaReceiver` now handle synchronous errors from `customPropertiesExtractor` like other event processing errors instead of leaving an unhandled rejection. `ExpressReceiver` also stops the acknowledgment timer once the response has ended, even when `processEventErrorHandler` returns false, and `AwsLambdaReceiver` stops it when event processing fails.
+
+## 5.2.0
+
+### Minor Changes
+
+- 821e3d1: Default `clientOptions.slackApiUrl` from the `SLACK_API_URL` environment variable when `clientOptions.slackApiUrl` is not explicitly provided.
+- b8d11ae: Declare `undici` as a peer dependency (`^7.28.0 || ^8.0.0`). `@slack/bolt` constructs a `SocketModeClient` from `@slack/socket-mode@3`, which requires `undici` as a peer. Consumers on strict package managers (Yarn Berry, pnpm) should install `undici` alongside `@slack/bolt`. The `^7.28.0` floor avoids `undici` 7 releases affected by CVE-2026-12151 (GHSA-vxpw-j846-p89q), a high-severity WebSocket denial-of-service. `undici@^8` requires Node.js >=22.19; on Node.js 20, install `undici@^7`. Resolves #3039.
+
+### Patch Changes
+
+- 0dc739d: Enforce `bodyLimit` on request bodies that were read before Bolt runs. Google Cloud Functions and Cloud Run with `@google-cloud/functions-framework` set `req.rawBody` before the receiver is called, and `ExpressReceiver` and `HTTPReceiver` skipped the size check in that case. Both receivers now respond with `413` when a pre-read body is larger than `bodyLimit`, before verifying the request signature.
+- cc36593: Match a command pattern with the `g` or `y` flag the same way on every request. `app.command()` listeners registered with such a pattern could skip the request after a match, so it went unacknowledged and timed out.
+- 0be0088: Match a pattern with the `y` flag the same way on every request in `app.action()`, `app.event()`, `app.message()`, `app.options()`, `app.shortcut()` and `app.view()` listeners. These listeners could skip the request after a match, or match a request they shouldn't. Skipped interactions went unacknowledged and timed out.
+
 ## 5.1.0
 
 ### Minor Changes
 
-- 6cf7b0c: Enforce a configurable request body size limit in `HTTPReceiver` and `ExpressReceiver` to prevent unauthenticated large-body denial-of-service attempts. Both receivers previously buffered the entire request body into memory *before* signature verification, so a flood of large invalid requests could exhaust memory and crash a publicly exposed app.
-  
+- 6cf7b0c: Enforce a configurable request body size limit in `HTTPReceiver` and `ExpressReceiver` to prevent unauthenticated large-body denial-of-service attempts. Both receivers previously buffered the entire request body into memory _before_ signature verification, so a flood of large invalid requests could exhaust memory and crash a publicly exposed app.
+
   Both receivers now reject request bodies larger than a new `bodyLimit` option with an HTTP `413` response before the whole body is buffered. The limit is enforced on the bytes actually received (not the `Content-Length` header, which a client controls) and applies even when `signatureVerification` is `false`. It defaults to `4194304` (4 MB); pass a different `number` of bytes, a `bytes`-style string like `'4mb'`, or `Infinity` to disable it (not recommended in production).
-  
+
   This is a security fix with a minor behavioral change: requests with bodies larger than 4 MB are now rejected with `413` by default (previously unbounded). Apps that legitimately receive larger payloads can raise `bodyLimit` on the receiver.
 
 ### Patch Changes

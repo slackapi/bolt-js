@@ -434,6 +434,30 @@ describe('ExpressReceiver', () => {
       await receiver.requestHandler(req, resp as unknown as Response);
       assert.deepStrictEqual(resp.writeHead.mock.calls[0].arguments, [500]);
     });
+    it('should build an HTTP 500 response with no body and call ack() if customPropertiesExtractor throws', async () => {
+      const ER = importExpressReceiver(overrides);
+      const receiver = new ER({
+        signingSecret: 'test-secret',
+        customPropertiesExtractor: () => {
+          throw new Error('extractor failed');
+        },
+      });
+      const app = Object.assign(mockInstance(App), { processEvent: processStub }) as unknown as App;
+      receiver.init(app);
+
+      const req = { body: {} } as Request;
+      const resp = {
+        writableEnded: false,
+        writeHead: mock.fn(),
+        end: mock.fn(() => {
+          resp.writableEnded = true;
+        }),
+      };
+      await receiver.requestHandler(req, resp as unknown as Response);
+      assert.deepStrictEqual(resp.writeHead.mock.calls[0].arguments, [500]);
+      assert.strictEqual(processStub.mock.callCount(), 0);
+      assert.strictEqual(ackStub.prototype.ack.mock.callCount(), 1);
+    });
     it('should build an HTTP 401 response with no body and call ack() if processEvent raises a coded AuthorizationError', async () => {
       processStub.mock.mockImplementation(() => Promise.reject(new AuthorizationError('uh oh', new Error())));
       const ER = importExpressReceiver(overrides);
@@ -965,6 +989,33 @@ describe('ExpressReceiver', () => {
       assert.strictEqual(next.mock.calls[0].arguments[0], undefined);
       assert.strictEqual(result.code, undefined);
     });
+
+    it('should respond 413 when a pre-set rawBody (GCP) exceeds the configured bodyLimit', async () => {
+      // biome-ignore lint/suspicious/noExplicitAny: mock response capture can be anything
+      const result: any = {};
+      const resp = buildResponseToVerify(result);
+      const next = mock.fn();
+      const verifier = verifySignatureAndParseRawBody(noopLogger, signingSecret, 128);
+      const req = buildGCPRequest();
+      // biome-ignore lint/suspicious/noExplicitAny: mock requests can be anything
+      (req as any).rawBody = Buffer.from('x'.repeat(1024));
+      await verifier(req, resp, next);
+      assert.equal(result.code, 413);
+      assert.equal(result.sent, true);
+      assert.strictEqual(next.mock.callCount(), 0);
+    });
+
+    it('should verify a pre-set rawBody (GCP) within the configured bodyLimit', async () => {
+      // biome-ignore lint/suspicious/noExplicitAny: mock response capture can be anything
+      const result: any = {};
+      const resp = buildResponseToVerify(result);
+      const next = mock.fn();
+      const verifier = verifySignatureAndParseRawBody(noopLogger, signingSecret, '1kb');
+      await verifier(buildGCPRequest(), resp, next);
+      assert.strictEqual(next.mock.callCount(), 1);
+      assert.strictEqual(next.mock.calls[0].arguments[0], undefined);
+      assert.strictEqual(result.code, undefined);
+    });
   });
 
   describe('buildBodyParserMiddleware', () => {
@@ -1067,6 +1118,17 @@ describe('ExpressReceiver', () => {
       await parser(req, res as unknown as Response, next);
       assert.ok(next.mock.callCount() > 0);
       assert.equal(req.body.a, 'x'.repeat(5000), 'large body was parsed without hitting a limit');
+    });
+    it('should respond 413 when a pre-set rawBody exceeds bodyLimit', async () => {
+      req.rawBody = `{"a":"${'x'.repeat(1024)}"}`;
+      // biome-ignore lint/suspicious/noExplicitAny: mock response capture can be anything
+      const result: any = {};
+      const resp = buildResponseToVerify(result);
+      const parser = buildBodyParserMiddleware(createFakeLogger(), 128);
+      await parser(req, resp, next);
+      assert.equal(result.code, 413);
+      assert.equal(result.sent, true);
+      assert.strictEqual(next.mock.callCount(), 0);
     });
   });
 });

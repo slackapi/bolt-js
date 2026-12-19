@@ -8,10 +8,12 @@ import type { Context, SlackEventMiddlewareArgs, SlackEventMiddlewareArgsOptions
 import {
   createDummyAppHomeOpenedEventMiddlewareArgs,
   createDummyAppMentionEventMiddlewareArgs,
+  createDummyBlockActionEventMiddlewareArgs,
   createDummyCommandMiddlewareArgs,
   createDummyMemberChannelEventMiddlewareArgs,
   createDummyMessageEventMiddlewareArgs,
   createDummyReactionAddedEventMiddlewareArgs,
+  createDummyViewSubmissionMiddlewareArgs,
   type Override,
   proxyquire,
   wrapMiddleware,
@@ -147,6 +149,18 @@ describe('Built-in global middleware', () => {
           }),
         ),
       );
+    });
+
+    it('should match the same message every time when the pattern carries the y flag', async () => {
+      const middleware = builtins.matchMessage(/foo/y);
+
+      const args1 = wrapMiddleware(createDummyMessageEventMiddlewareArgs({ text: 'foobar' }), { ...dummyContext });
+      await middleware(args1);
+      assert.strictEqual(args1.next.mock.callCount(), 1);
+
+      const args2 = wrapMiddleware(createDummyMessageEventMiddlewareArgs({ text: 'foobar' }), { ...dummyContext });
+      await middleware(args2);
+      assert.strictEqual(args2.next.mock.callCount(), 1);
     });
 
     describe('directMention()', () => {
@@ -317,6 +331,68 @@ describe('Built-in global middleware', () => {
         await builtins.matchCommandName('/will-not-match')(args);
         assert.strictEqual(args.next.mock.callCount(), 0);
       });
+
+      it('should match the same command every time when the pattern carries the g flag', async () => {
+        const middleware = builtins.matchCommandName(/hi/g);
+
+        const args1 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+
+      it('should match the same command every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchCommandName(/\/hi/y);
+
+        const args1 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyCommandMiddlewareArgs({ command: '/hi' }), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+    });
+
+    describe('matchConstraints', () => {
+      it('should match the same block_id every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchConstraints({ block_id: /block_id/y });
+
+        const args1 = wrapMiddleware(createDummyBlockActionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyBlockActionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+
+      it('should match the same action_id every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchConstraints({ action_id: /action_id/y });
+
+        const args1 = wrapMiddleware(createDummyBlockActionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyBlockActionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
+
+      it('should match the same callback_id every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchConstraints({ callback_id: /Cb1234/y });
+
+        const args1 = wrapMiddleware(createDummyViewSubmissionMiddlewareArgs(), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyViewSubmissionMiddlewareArgs(), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
+      });
     });
 
     describe('onlyEvents', () => {
@@ -366,6 +442,18 @@ describe('Built-in global middleware', () => {
         const args = wrapMiddleware(createDummyAppMentionEventMiddlewareArgs(), ctx);
         await builtins.matchEventType(/foo/)(args);
         assert.strictEqual(args.next.mock.callCount(), 0);
+      });
+
+      it('should match the same event type every time when the pattern carries the y flag', async () => {
+        const middleware = builtins.matchEventType(/app_mention/y);
+
+        const args1 = wrapMiddleware(createDummyAppMentionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args1);
+        assert.strictEqual(args1.next.mock.callCount(), 1);
+
+        const args2 = wrapMiddleware(createDummyAppMentionEventMiddlewareArgs(), { ...dummyContext });
+        await middleware(args2);
+        assert.strictEqual(args2.next.mock.callCount(), 1);
       });
     });
 

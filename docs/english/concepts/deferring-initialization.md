@@ -15,7 +15,7 @@ When you defer initialization, always call `await app.init()` before `app.start(
 ## Example
 
 ```javascript
-const { App } = require('@slack/bolt');
+import { App } from '@slack/bolt';
 
 const app = new App({
   token: process.env.SLACK_BOT_TOKEN,
