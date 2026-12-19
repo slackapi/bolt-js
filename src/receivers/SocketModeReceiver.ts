@@ -248,9 +248,9 @@ export default class SocketModeReceiver implements Receiver {
         ack: ack.bind(),
         retryNum: retry_num,
         retryReason: retry_reason,
-        customProperties: customPropertiesExtractor(args),
       };
       try {
+        event.customProperties = customPropertiesExtractor(args);
         await this.app?.processEvent(event);
       } catch (error) {
         const shouldBeAcked = await this.processEventErrorHandler({

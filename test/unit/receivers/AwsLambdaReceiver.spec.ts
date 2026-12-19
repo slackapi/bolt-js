@@ -101,6 +101,30 @@ describe('AwsLambdaReceiver', () => {
     assert.equal(response2.statusCode, 200);
   });
 
+  it('should return a 500 without an ack timeout error if customPropertiesExtractor throws', async () => {
+    const delay = 10;
+    const logger = createFakeLogger();
+    const awsReceiver = new AwsLambdaReceiver({
+      signingSecret: 'my-secret',
+      logger,
+      customPropertiesExtractor: () => {
+        throw new Error('extractor failed');
+      },
+      unhandledRequestTimeoutMillis: delay,
+    });
+    const handler = awsReceiver.toHandler();
+    const timestamp = Math.floor(Date.now() / 1000);
+    const args = createDummyAppMentionEventMiddlewareArgs();
+    const body = JSON.stringify(args.body);
+    const awsEvent = createDummyAWSPayload(body, timestamp);
+    const response = await handler(awsEvent, {});
+    assert.equal(response.statusCode, 500);
+    await new Promise((res) => {
+      setTimeout(res, delay + 2);
+    });
+    assert.strictEqual(logger.error.mock.callCount(), 1);
+  });
+
   it('should accept proxy events with lowercase header properties', async () => {
     const awsReceiver = new AwsLambdaReceiver({
       signingSecret: 'my-secret',
@@ -207,6 +231,47 @@ describe('AwsLambdaReceiver', () => {
     const awsEvent = createDummyAWSPayload(body, timestamp, undefined, true);
     const response1 = await handler(awsEvent, {});
     assert.equal(response1.statusCode, 404);
+  });
+
+  it('should decode base64 bodies as utf8 preserving non-ASCII content', async () => {
+    const awsReceiver = new AwsLambdaReceiver({
+      signingSecret: 'my-secret',
+      logger: noopLogger,
+    });
+    const handler = awsReceiver.toHandler();
+    const timestamp = Math.floor(Date.now() / 1000);
+    const expectedText = '你好 🌍';
+    const originalBody = JSON.stringify({
+      type: 'event_callback',
+      event: {
+        type: 'app_mention',
+        text: expectedText,
+        user: 'U12345',
+        ts: '1234.56',
+        channel: 'C1234',
+        event_ts: '1234.56',
+      },
+      team_id: 'T1234',
+      api_app_id: 'A1234',
+      token: 'xoxb-1234',
+    });
+    const awsEvent = createDummyAWSPayload(originalBody, timestamp, undefined, true);
+    const response1 = await handler(awsEvent, {});
+    assert.strictEqual(response1.statusCode, 404);
+
+    const App = importApp(appOverrides);
+    const app = new App({
+      token: 'xoxb-',
+      receiver: awsReceiver,
+    });
+    let receivedText: string | undefined;
+    app.event('app_mention', async ({ event }: { event: { text: string } }) => {
+      receivedText = event.text;
+    });
+    const response2 = await handler(awsEvent, {});
+    assert.strictEqual(response2.statusCode, 200);
+    assert.strictEqual(response2.body, '');
+    assert.strictEqual(receivedText, expectedText);
   });
 
   it('should accept ssl_check requests', async () => {

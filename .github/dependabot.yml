@@ -23,6 +23,10 @@ updates:
       - dependency-name: "@changesets/*"
       # allow updates for the biome linter and formatter
       - dependency-name: "@biomejs/biome"
+    groups:
+      changesets:
+        patterns:
+          - "@changesets/*"
     versioning-strategy: increase
     ignore:
       - dependency-name: "@types/node"

@@ -76,7 +76,7 @@ Defined in: [src/receivers/ExpressReceiver.ts:160](https://github.com/slackapi/b
 init(bolt): void;
 ```
 
-Defined in: [src/receivers/ExpressReceiver.ts:359](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L359)
+Defined in: [src/receivers/ExpressReceiver.ts:357](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L357)
 
 #### Parameters
 
@@ -126,7 +126,7 @@ Defined in: [src/receivers/ExpressReceiver.ts:319](https://github.com/slackapi/b
 start(port): Promise<Server<typeof IncomingMessage, typeof ServerResponse>>;
 ```
 
-Defined in: [src/receivers/ExpressReceiver.ts:364](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L364)
+Defined in: [src/receivers/ExpressReceiver.ts:362](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L362)
 
 ##### Parameters
 
@@ -148,7 +148,7 @@ Defined in: [src/receivers/ExpressReceiver.ts:364](https://github.com/slackapi/b
 start(portOrListenOptions, serverOptions?): Promise<Server<typeof IncomingMessage, typeof ServerResponse>>;
 ```
 
-Defined in: [src/receivers/ExpressReceiver.ts:365](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L365)
+Defined in: [src/receivers/ExpressReceiver.ts:363](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L363)
 
 ##### Parameters
 
@@ -174,7 +174,7 @@ Defined in: [src/receivers/ExpressReceiver.ts:365](https://github.com/slackapi/b
 start(portOrListenOptions, httpsServerOptions?): Promise<Server<typeof IncomingMessage, typeof ServerResponse>>;
 ```
 
-Defined in: [src/receivers/ExpressReceiver.ts:366](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L366)
+Defined in: [src/receivers/ExpressReceiver.ts:364](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L364)
 
 ##### Parameters
 
@@ -202,7 +202,7 @@ Defined in: [src/receivers/ExpressReceiver.ts:366](https://github.com/slackapi/b
 stop(): Promise<void>;
 ```
 
-Defined in: [src/receivers/ExpressReceiver.ts:430](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L430)
+Defined in: [src/receivers/ExpressReceiver.ts:428](https://github.com/slackapi/bolt-js/blob/main/src/receivers/ExpressReceiver.ts#L428)
 
 #### Returns
 
