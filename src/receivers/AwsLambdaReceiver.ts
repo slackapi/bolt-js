@@ -322,7 +322,7 @@ export default class AwsLambdaReceiver implements Receiver {
       return '';
     }
     if (awsEvent.isBase64Encoded) {
-      return Buffer.from(awsEvent.body, 'base64').toString('ascii');
+      return Buffer.from(awsEvent.body, 'base64').toString('utf8');
     }
     return awsEvent.body;
   }
