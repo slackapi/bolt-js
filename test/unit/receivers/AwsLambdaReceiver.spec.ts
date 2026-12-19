@@ -155,6 +155,41 @@ describe('AwsLambdaReceiver', () => {
     assert.equal(response2.statusCode, 200);
   });
 
+  it('should set retryNum as a number and retryReason in context', async () => {
+    const awsReceiver = new AwsLambdaReceiver({
+      signingSecret: '',
+      signatureVerification: false,
+      logger: noopLogger,
+    });
+    const handler = awsReceiver.toHandler();
+    const App = importApp(appOverrides);
+    const app = new App({
+      token: 'xoxb-',
+      receiver: awsReceiver,
+    });
+    const listener = mock.fn(noopVoid);
+    app.event('app_mention', async ({ context }) => listener(context.retryNum, context.retryReason));
+    const body = JSON.stringify(createDummyAppMentionEventMiddlewareArgs().body);
+    const headers = { 'Content-Type': 'application/json' };
+    const timestamp = Math.floor(Date.now() / 1000);
+    await handler(
+      createDummyAWSPayload(body, timestamp, {
+        ...headers,
+        'X-Slack-Retry-Num': '2',
+        'X-Slack-Retry-Reason': 'http_timeout',
+      }),
+      {},
+    );
+    await handler(createDummyAWSPayload(body, timestamp, headers), {});
+    assert.deepStrictEqual(
+      listener.mock.calls.map((call) => call.arguments),
+      [
+        [2, 'http_timeout'],
+        [undefined, undefined],
+      ],
+    );
+  });
+
   it('should accept interactivity requests as form-encoded payload', async () => {
     const awsReceiver = new AwsLambdaReceiver({
       signingSecret: 'my-secret',
