@@ -69,9 +69,7 @@ export type AssistantThreadContextChangedMiddleware = Middleware<AssistantThread
 export type AssistantUserMessageMiddleware = Middleware<AssistantUserMessageMiddlewareArgs>;
 
 export type AssistantMiddleware =
-  | AssistantThreadStartedMiddleware[]
-  | AssistantThreadContextChangedMiddleware[]
-  | AssistantUserMessageMiddleware[];
+  AssistantThreadStartedMiddleware[] | AssistantThreadContextChangedMiddleware[] | AssistantUserMessageMiddleware[];
 
 export type AssistantMiddlewareArgs =
   | AssistantThreadStartedMiddlewareArgs

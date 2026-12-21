@@ -7,7 +7,7 @@ sidebar_label: Adding agent features
 :::tip[Check out the Support Agent sample app]
 The code snippets throughout this guide are from our [Support Agent sample app](https://github.com/slack-samples/bolt-js-support-agent), Casey, which supports integration with the Claude Agent SDK and OpenAI Agents SDK.
 
-View our [agent quickstart](/ai/agent-quickstart) to get up and running with Casey. Otherwise, read on for exploration and explanation of agent-focused Bolt features found within Casey.
+View our [agent quickstart](/quickstart?path=agent) to get up and running with Casey. Otherwise, read on for exploration and explanation of agent-focused Bolt features found within Casey.
 :::
 
 Your agent can utilize features applicable to messages throughout Slack, like [chat streaming](#text-streaming) and [feedback buttons](#adding-and-handling-feedback). They can also [utilize the `Assistant` class](/tools/bolt-js/concepts/using-the-assistant-class) for a side-panel view designed with AI in mind.
