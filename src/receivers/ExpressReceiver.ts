@@ -326,15 +326,15 @@ export default class ExpressReceiver implements Receiver {
       httpRequestBody: req.body,
       httpResponse: res,
     });
-    const event: ReceiverEvent = {
-      body: req.body,
-      ack: ack.bind(),
-      retryNum: httpFunc.extractRetryNumFromHTTPRequest(req),
-      retryReason: httpFunc.extractRetryReasonFromHTTPRequest(req),
-      customProperties: this.customPropertiesExtractor(req),
-    };
 
     try {
+      const event: ReceiverEvent = {
+        body: req.body,
+        ack: ack.bind(),
+        retryNum: httpFunc.extractRetryNumFromHTTPRequest(req),
+        retryReason: httpFunc.extractRetryReasonFromHTTPRequest(req),
+        customProperties: this.customPropertiesExtractor(req),
+      };
       await this.bolt?.processEvent(event);
       if (ack.storedResponse !== undefined) {
         httpFunc.buildContentResponse(res, ack.storedResponse);
@@ -348,9 +348,7 @@ export default class ExpressReceiver implements Receiver {
         response: res,
         storedResponse: ack.storedResponse,
       });
-      if (acknowledgedByHandler) {
-        // If the value is false, we don't touch the value as a race condition
-        // with ack() call may occur especially when processBeforeResponse: false
+      if (acknowledgedByHandler || res.writableEnded) {
         ack.ack();
       }
     }

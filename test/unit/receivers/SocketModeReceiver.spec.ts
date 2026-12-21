@@ -900,6 +900,33 @@ describe('SocketModeReceiver', () => {
       assert.strictEqual(slackRequestArgs.ack.mock.callCount(), 0);
     });
 
+    it('passes errors from customPropertiesExtractor to the processEventErrorHandler', async () => {
+      const failure = new Error('extractor failed');
+      const processStub = mock.fn();
+      const defaultProcessEventErrorHandlerSpy = mock.fn(defaultProcessEventErrorHandler);
+      const app = Object.assign(mockInstance(App), { processEvent: processStub }) as unknown as App;
+      const SocketModeReceiver = importSocketModeReceiver(overrides);
+      const receiver = new SocketModeReceiver({
+        appToken: 'xapp-example',
+        customPropertiesExtractor: () => {
+          throw failure;
+        },
+        processEventErrorHandler: defaultProcessEventErrorHandlerSpy,
+      });
+      receiver.init(app);
+
+      const slackRequestArgs = { body: {}, ack: mock.fn() };
+      receiver.client.emit('slack_event', slackRequestArgs);
+
+      for (let i = 0; i < 20 && defaultProcessEventErrorHandlerSpy.mock.callCount() === 0; i += 1) {
+        await delay(50);
+      }
+      assert.strictEqual(defaultProcessEventErrorHandlerSpy.mock.callCount(), 1);
+      assert.strictEqual(defaultProcessEventErrorHandlerSpy.mock.calls[0].arguments[0].error, failure);
+      assert.strictEqual(processStub.mock.callCount(), 0);
+      assert.strictEqual(slackRequestArgs.ack.mock.callCount(), 0);
+    });
+
     it('does not re-acknowledge events that handle acknowledge and then throw unknown errors', async () => {
       const processStub = mock.fn(async (event: ReceiverEvent) => {
         await event.ack();

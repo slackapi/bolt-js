@@ -1,4 +1,4 @@
-import { expectAssignable } from 'tsd';
+import { expectAssignable, expectType } from 'tsd';
 import App from '../../src/App';
 import { onlyCommands, onlyViewActions } from '../../src/middleware/builtin';
 
@@ -28,4 +28,17 @@ app.use<MyContext>(async ({ context }) => {
 const typedContextApp = new App<MyContext>();
 typedContextApp.use(async ({ context }) => {
   expectAssignable<MyContext>(context);
+});
+
+interface CustomContext {
+  requestLabel: string;
+}
+const documentedApp = new App<CustomContext>();
+documentedApp.use(async ({ context, next }) => {
+  context.requestLabel = 'incoming request';
+  await next();
+});
+documentedApp.event('app_mention', async ({ context, logger }) => {
+  expectType<string>(context.requestLabel);
+  logger.info(context.requestLabel.toUpperCase());
 });
