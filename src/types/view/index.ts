@@ -307,10 +307,7 @@ export interface ViewErrorsResponseAction {
 }
 
 export type ViewResponseAction =
-  | ViewUpdateResponseAction
-  | ViewPushResponseAction
-  | ViewClearResponseAction
-  | ViewErrorsResponseAction;
+  ViewUpdateResponseAction | ViewPushResponseAction | ViewClearResponseAction | ViewErrorsResponseAction;
 
 /**
  * Type function which given a view action `VA` returns a corresponding type for the `ack()` function. The function is
