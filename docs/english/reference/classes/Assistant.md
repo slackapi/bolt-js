@@ -1,6 +1,6 @@
 # Assistant
 
-Defined in: [src/Assistant.ts:99](https://github.com/slackapi/bolt-js/blob/main/src/Assistant.ts#L99)
+Defined in: [src/Assistant.ts:97](https://github.com/slackapi/bolt-js/blob/main/src/Assistant.ts#L97)
 
 ## Constructors
 
@@ -10,7 +10,7 @@ Defined in: [src/Assistant.ts:99](https://github.com/slackapi/bolt-js/blob/main/
 new Assistant(config): Assistant;
 ```
 
-Defined in: [src/Assistant.ts:111](https://github.com/slackapi/bolt-js/blob/main/src/Assistant.ts#L111)
+Defined in: [src/Assistant.ts:109](https://github.com/slackapi/bolt-js/blob/main/src/Assistant.ts#L109)
 
 #### Parameters
 
@@ -30,7 +30,7 @@ Defined in: [src/Assistant.ts:111](https://github.com/slackapi/bolt-js/blob/main
 getMiddleware(): Middleware<AnyMiddlewareArgs>;
 ```
 
-Defined in: [src/Assistant.ts:131](https://github.com/slackapi/bolt-js/blob/main/src/Assistant.ts#L131)
+Defined in: [src/Assistant.ts:129](https://github.com/slackapi/bolt-js/blob/main/src/Assistant.ts#L129)
 
 #### Returns
 
