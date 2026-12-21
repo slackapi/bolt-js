@@ -10,10 +10,10 @@
   },
   "license": "MIT",
   "dependencies": {
-    "@slack/bolt": "^5.2.0"
+    "@slack/bolt": "^5.2.1"
   },
   "devDependencies": {
-    "serverless": "^4.48.0",
+    "serverless": "^4.49.0",
     "serverless-offline": "^14.8.5"
   }
 }
