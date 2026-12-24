@@ -101,6 +101,7 @@ import type {
 } from './types';
 import { contextBuiltinKeys } from './types';
 import { isRejected, type StringIndexed } from './types/utilities';
+import { buildUnhandledRequestMessage } from './unhandled-request';
 
 const packageJson = require('../package.json');
 
@@ -1143,13 +1144,20 @@ export default class App<AppCustomContext extends StringIndexed = StringIndexed>
       listenerArgs.respond = createRespond(this.fetchFn, body.response_urls[0].response_url);
     }
 
+    // A request is handled once a listener runs, or once any middleware acknowledges it
+    let handled = false;
+    const trackedAck: typeof ack = (...args) => {
+      handled = true;
+      return ack(...args);
+    };
+
     // Set ack() utility
     if (type !== IncomingEventType.Event) {
-      listenerArgs.ack = ack;
+      listenerArgs.ack = trackedAck;
     } else {
       const eventListenerArgs = listenerArgs as unknown as SlackEventMiddlewareArgs;
       if (eventListenerArgs.event?.type === 'function_executed') {
-        listenerArgs.ack = ack;
+        listenerArgs.ack = trackedAck;
       } else {
         // Events API requests are acknowledged right away, since there's no data expected
         // Except function_executed events since ack can be handled by the user
@@ -1186,14 +1194,16 @@ export default class App<AppCustomContext extends StringIndexed = StringIndexed>
               this.logger,
               // When all the listener middleware are done processing,
               // `listener` here will be called with a noop `next` fn
-              async () =>
-                listener({
+              async () => {
+                handled = true;
+                return listener({
                   ...(listenerArgs as AnyMiddlewareArgs),
                   context,
                   client,
                   logger: this.logger,
                   next: () => {},
-                } as AnyMiddlewareArgs & AllMiddlewareArgs),
+                } as AnyMiddlewareArgs & AllMiddlewareArgs);
+              },
             );
           });
 
@@ -1203,6 +1213,11 @@ export default class App<AppCustomContext extends StringIndexed = StringIndexed>
             throw rejectedListenerResults[0].reason;
           } else if (rejectedListenerResults.length > 1) {
             throw new MultipleListenerError(rejectedListenerResults.map((rlr) => rlr.reason));
+          }
+
+          // This is only reached when every global middleware called next()
+          if (!handled) {
+            this.logger.warn(buildUnhandledRequestMessage(type, body));
           }
         },
       );
