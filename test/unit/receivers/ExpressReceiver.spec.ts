@@ -434,6 +434,30 @@ describe('ExpressReceiver', () => {
       await receiver.requestHandler(req, resp as unknown as Response);
       assert.deepStrictEqual(resp.writeHead.mock.calls[0].arguments, [500]);
     });
+    it('should build an HTTP 500 response with no body and call ack() if customPropertiesExtractor throws', async () => {
+      const ER = importExpressReceiver(overrides);
+      const receiver = new ER({
+        signingSecret: 'test-secret',
+        customPropertiesExtractor: () => {
+          throw new Error('extractor failed');
+        },
+      });
+      const app = Object.assign(mockInstance(App), { processEvent: processStub }) as unknown as App;
+      receiver.init(app);
+
+      const req = { body: {} } as Request;
+      const resp = {
+        writableEnded: false,
+        writeHead: mock.fn(),
+        end: mock.fn(() => {
+          resp.writableEnded = true;
+        }),
+      };
+      await receiver.requestHandler(req, resp as unknown as Response);
+      assert.deepStrictEqual(resp.writeHead.mock.calls[0].arguments, [500]);
+      assert.strictEqual(processStub.mock.callCount(), 0);
+      assert.strictEqual(ackStub.prototype.ack.mock.callCount(), 1);
+    });
     it('should build an HTTP 401 response with no body and call ack() if processEvent raises a coded AuthorizationError', async () => {
       processStub.mock.mockImplementation(() => Promise.reject(new AuthorizationError('uh oh', new Error())));
       const ER = importExpressReceiver(overrides);

@@ -282,11 +282,11 @@ export default class AwsLambdaReceiver implements Receiver {
         },
         retryNum: this.getHeaderValue(awsEvent.headers, 'X-Slack-Retry-Num') as number | undefined,
         retryReason: this.getHeaderValue(awsEvent.headers, 'X-Slack-Retry-Reason'),
-        customProperties: this.customPropertiesExtractor(awsEvent),
       };
 
       // Send the event to the app for processing
       try {
+        event.customProperties = this.customPropertiesExtractor(awsEvent);
         await this.app?.processEvent(event);
         if (storedResponse !== undefined) {
           if (typeof storedResponse === 'string') {
@@ -299,6 +299,7 @@ export default class AwsLambdaReceiver implements Receiver {
           };
         }
       } catch (err) {
+        clearTimeout(noAckTimeoutId);
         this.logger.error('An unhandled error occurred while Bolt processed an event');
         this.logger.debug(`Error details: ${err}, storedResponse: ${storedResponse}`);
         return { statusCode: 500, body: 'Internal server error' };
@@ -321,7 +322,7 @@ export default class AwsLambdaReceiver implements Receiver {
       return '';
     }
     if (awsEvent.isBase64Encoded) {
-      return Buffer.from(awsEvent.body, 'base64').toString('ascii');
+      return Buffer.from(awsEvent.body, 'base64').toString('utf8');
     }
     return awsEvent.body;
   }

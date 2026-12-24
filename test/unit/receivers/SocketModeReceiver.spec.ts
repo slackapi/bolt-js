@@ -814,6 +814,20 @@ describe('SocketModeReceiver', () => {
       await receiver.stop();
       assert.ok(clientStub.disconnect.mock.callCount() > 0);
     });
+
+    it('should wait for SocketModeClient to disconnect', async () => {
+      const SocketModeReceiver = importSocketModeReceiver(overrides);
+      const receiver = new SocketModeReceiver({ appToken: 'my-secret', logger: noopLogger });
+      let disconnected = false;
+      mock.method(receiver.client, 'disconnect', async () => {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        disconnected = true;
+      });
+
+      await receiver.stop();
+
+      assert.strictEqual(disconnected, true);
+    });
   });
 
   describe('event', () => {
@@ -883,6 +897,33 @@ describe('SocketModeReceiver', () => {
         await delay(50);
       }
       assert.strictEqual(defaultProcessEventErrorHandlerSpy.mock.callCount(), 1);
+      assert.strictEqual(slackRequestArgs.ack.mock.callCount(), 0);
+    });
+
+    it('passes errors from customPropertiesExtractor to the processEventErrorHandler', async () => {
+      const failure = new Error('extractor failed');
+      const processStub = mock.fn();
+      const defaultProcessEventErrorHandlerSpy = mock.fn(defaultProcessEventErrorHandler);
+      const app = Object.assign(mockInstance(App), { processEvent: processStub }) as unknown as App;
+      const SocketModeReceiver = importSocketModeReceiver(overrides);
+      const receiver = new SocketModeReceiver({
+        appToken: 'xapp-example',
+        customPropertiesExtractor: () => {
+          throw failure;
+        },
+        processEventErrorHandler: defaultProcessEventErrorHandlerSpy,
+      });
+      receiver.init(app);
+
+      const slackRequestArgs = { body: {}, ack: mock.fn() };
+      receiver.client.emit('slack_event', slackRequestArgs);
+
+      for (let i = 0; i < 20 && defaultProcessEventErrorHandlerSpy.mock.callCount() === 0; i += 1) {
+        await delay(50);
+      }
+      assert.strictEqual(defaultProcessEventErrorHandlerSpy.mock.callCount(), 1);
+      assert.strictEqual(defaultProcessEventErrorHandlerSpy.mock.calls[0].arguments[0].error, failure);
+      assert.strictEqual(processStub.mock.callCount(), 0);
       assert.strictEqual(slackRequestArgs.ack.mock.callCount(), 0);
     });
 

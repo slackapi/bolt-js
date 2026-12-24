@@ -7,7 +7,7 @@ sidebar_label: Adding agent features
 :::tip[Check out the Support Agent sample app]
 The code snippets throughout this guide are from our [Support Agent sample app](https://github.com/slack-samples/bolt-js-support-agent), Casey, which supports integration with the Claude Agent SDK and OpenAI Agents SDK.
 
-View our [agent quickstart](/ai/agent-quickstart) to get up and running with Casey. Otherwise, read on for exploration and explanation of agent-focused Bolt features found within Casey.
+View our [agent quickstart](/quickstart?path=agent) to get up and running with Casey. Otherwise, read on for exploration and explanation of agent-focused Bolt features found within Casey.
 :::
 
 Your agent can utilize features applicable to messages throughout Slack, like [chat streaming](#text-streaming) and [feedback buttons](#adding-and-handling-feedback). They can also [utilize the `Assistant` class](/tools/bolt-js/concepts/using-the-assistant-class) for a side-panel view designed with AI in mind.
@@ -287,7 +287,7 @@ The `sayStream` utility streamlines calling the JavaScript Slack SDK's [`WebClie
 | `recipient_team_id` | Sourced from the event `team_id` (`enterprise_id` if the app is installed on an org). |
 | `recipient_user_id` | Sourced from the `user_id` of the event.                                              |
 
-If neither a `channel_id` or `thread_ts` can be sourced, then the utility will be `null`.
+If either a `channel_id` or `thread_ts` cannot be sourced, then the `sayStream` utility will be `undefined`.
 
 ```javascript
 app.message('*', async ({ sayStream }) => {
