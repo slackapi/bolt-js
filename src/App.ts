@@ -101,7 +101,7 @@ import type {
 } from './types';
 import { contextBuiltinKeys } from './types';
 import { isRejected, type StringIndexed } from './types/utilities';
-import { buildUnhandledRequestMessage } from './unhandled-request';
+import { buildUnhandledRequestMessage, isAssistantThreadSubEvent } from './unhandled-request';
 
 const packageJson = require('../package.json');
 
@@ -1216,7 +1216,7 @@ export default class App<AppCustomContext extends StringIndexed = StringIndexed>
           }
 
           // This is only reached when every global middleware called next()
-          if (!handled) {
+          if (!handled && !isAssistantThreadSubEvent(body)) {
             this.logger.warn(buildUnhandledRequestMessage(type, body));
           }
         },

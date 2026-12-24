@@ -19,6 +19,20 @@ ${buildSuggestion(type, body)}
 `;
 }
 
+/**
+ * Whether a request is an edit or deletion in an assistant thread. `Assistant` does not handle these, and the app causes
+ * them itself when it calls `chat.update`, so there is no listener to suggest. Bolt for Python skips them too.
+ */
+export function isAssistantThreadSubEvent({ event }: StringIndexed): boolean {
+  return (
+    event?.type === 'message' &&
+    event.channel_type === 'im' &&
+    [event.message, event.previous_message].some(
+      (message) => message?.subtype === 'assistant_app_thread' || message?.thread_ts !== undefined,
+    )
+  );
+}
+
 function filterBody(type: IncomingEventType, body: StringIndexed): StringIndexed {
   // JSON.stringify() drops the properties that are undefined
   switch (type) {

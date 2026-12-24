@@ -133,6 +133,26 @@ describe('App unhandled requests', () => {
       assert.equal(threadStarted.mock.callCount(), 1);
     });
 
+    for (const [name, message] of [
+      ['a reply', { thread_ts: '1.0' }],
+      ['the first message', { subtype: 'assistant_app_thread' }],
+    ] as const) {
+      it(`when ${name} in an assistant thread is edited`, async () => {
+        app.assistant(new Assistant({ threadStarted: noop, userMessage: noop }));
+        const { body } = createDummyMessageEventMiddlewareArgs();
+        const event = {
+          type: 'message',
+          subtype: 'message_changed',
+          channel: 'D1',
+          channel_type: 'im',
+          ts: '1.2',
+          message: { type: 'message', bot_id: 'B1', user: 'U_BOT', ts: '1.1', text: 'edited', ...message },
+        };
+        await fakeReceiver.sendEvent({ body: { ...body, event } as typeof body, ack: fakeAck });
+        assertNotSuggested();
+      });
+    }
+
     for (const [name, register] of [
       ['global', (middleware) => app.use(middleware)],
       ['listener', (middleware) => app.event('app_mention', middleware, noopMiddleware)],
