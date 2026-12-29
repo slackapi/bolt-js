@@ -13,7 +13,7 @@
     "@slack/bolt": "^5.2.1"
   },
   "devDependencies": {
-    "serverless": "^4.49.0",
+    "serverless": "^4.50.0",
     "serverless-offline": "^14.8.5"
   }
 }
