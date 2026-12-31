@@ -263,6 +263,8 @@ export default class AwsLambdaReceiver implements Receiver {
         }
       }, this.unhandledRequestTimeoutMillis);
 
+      const retryNumHeaderValue = this.getHeaderValue(awsEvent.headers, 'X-Slack-Retry-Num');
+
       // Structure the ReceiverEvent
       // biome-ignore lint/suspicious/noExplicitAny: request responses can be anything
       let storedResponse: any;
@@ -280,7 +282,7 @@ export default class AwsLambdaReceiver implements Receiver {
             storedResponse = response;
           }
         },
-        retryNum: this.getHeaderValue(awsEvent.headers, 'X-Slack-Retry-Num') as number | undefined,
+        retryNum: retryNumHeaderValue !== undefined ? Number.parseInt(retryNumHeaderValue, 10) : undefined,
         retryReason: this.getHeaderValue(awsEvent.headers, 'X-Slack-Retry-Reason'),
       };
 
