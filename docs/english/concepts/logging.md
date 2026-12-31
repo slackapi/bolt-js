@@ -57,32 +57,49 @@ If you want to send logs to somewhere besides the console or want more control o
 | `warn()`     | `...msgs: any[]`  | `void`                                                  |
 | `error()`    | `...msgs: any[]`  | `void`                                                  |
 
-A very simple custom logger might ignore the name and level, and write all messages to a file.
+Bolt calls these methods for messages of every level and doesn't filter them, so a custom logger must skip messages that are less severe than its current level. If your logger wraps a logging library that does this already, have `setLevel()` pass the level on to that library.
+
+Set that level with the `logLevel` option instead of inside the logger. If `getLevel()` doesn't match `logLevel` when the app is created, Bolt calls `setLevel()` with `logLevel`. When `logLevel` isn't set, it defaults to `INFO`, or to `DEBUG` in developer mode.
+
+A very simple custom logger might ignore the name, and write messages at or above the current level to a file.
 
 ```javascript
-import { App } from '@slack/bolt';
+import { App, LogLevel } from '@slack/bolt';
 import { createWriteStream } from 'node:fs';
 const logWritable = createWriteStream('/var/my_log_file'); // Not shown: close this stream
+
+// Ordered from least to most severe
+const levels = [LogLevel.DEBUG, LogLevel.INFO, LogLevel.WARN, LogLevel.ERROR];
+let currentLevel = LogLevel.INFO;
+
+const writeLog = (level, msgs) => {
+  if (levels.indexOf(level) >= levels.indexOf(currentLevel)) {
+    logWritable.write(`${level}: ${JSON.stringify(msgs)}`);
+  }
+};
 
 const app = new App({
   token,
   signingSecret,
+  logLevel: LogLevel.INFO,
   // Creating a logger as a literal object. It's more likely that you'd create a class.
   logger: {
     debug: (...msgs) => {
-      logWritable.write('debug: ' + JSON.stringify(msgs));
+      writeLog(LogLevel.DEBUG, msgs);
     },
     info: (...msgs) => {
-      logWritable.write('info: ' + JSON.stringify(msgs));
+      writeLog(LogLevel.INFO, msgs);
     },
     warn: (...msgs) => {
-      logWritable.write('warn: ' + JSON.stringify(msgs));
+      writeLog(LogLevel.WARN, msgs);
     },
     error: (...msgs) => {
-      logWritable.write('error: ' + JSON.stringify(msgs));
+      writeLog(LogLevel.ERROR, msgs);
     },
-    setLevel: (level) => {},
-    getLevel: () => {},
+    setLevel: (level) => {
+      currentLevel = level;
+    },
+    getLevel: () => currentLevel,
     setName: (name) => {},
   },
 });

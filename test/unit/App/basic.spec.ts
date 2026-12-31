@@ -493,6 +493,33 @@ describe('App basic features', () => {
         const receiverLogger = ((app as unknown as { receiver: unknown }).receiver as { logger?: unknown }).logger;
         assert.strictEqual(receiverLogger, fakeLogger, 'an explicit logger must reach the receiver unchanged');
       });
+
+      it('should set the level of a custom logger to logLevel', async () => {
+        const fakeLogger = createFakeLogger();
+        fakeLogger.getLevel.mock.mockImplementation(() => LogLevel.INFO);
+        const MockApp = importApp(overrides);
+        new MockApp({ token: '', signingSecret: 'signing-secret', logger: fakeLogger, logLevel: LogLevel.ERROR });
+
+        assert.deepStrictEqual(fakeLogger.setLevel.mock.calls[0].arguments, [LogLevel.ERROR]);
+      });
+
+      it('should set the level of a custom logger to INFO when logLevel is omitted', async () => {
+        const fakeLogger = createFakeLogger();
+        fakeLogger.getLevel.mock.mockImplementation(() => LogLevel.ERROR);
+        const MockApp = importApp(overrides);
+        new MockApp({ token: '', signingSecret: 'signing-secret', logger: fakeLogger });
+
+        assert.deepStrictEqual(fakeLogger.setLevel.mock.calls[0].arguments, [LogLevel.INFO]);
+      });
+
+      it('should leave filtering by level to a custom logger', async () => {
+        const fakeLogger = createFakeLogger();
+        fakeLogger.getLevel.mock.mockImplementation(() => LogLevel.INFO);
+        const MockApp = importApp(overrides);
+        new MockApp({ token: '', signingSecret: 'signing-secret', logger: fakeLogger, logLevel: LogLevel.INFO });
+
+        assert.ok(fakeLogger.debug.mock.callCount() > 0);
+      });
     });
 
     // TODO: tests for providing botId and botUserId options
