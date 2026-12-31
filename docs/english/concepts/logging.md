@@ -43,6 +43,22 @@ app.event('team_join', async ({ client, event, logger }) => {
 });
 ```
 
+## Unhandled requests
+
+When a request reaches your listeners and none of them handle it, Bolt logs a warning with a listener you can add to your app:
+
+```text
+Unhandled request ({"type":"event_callback","event":{"type":"message"}})
+---
+[Suggestion] You can handle this type of event with the following listener function:
+
+app.event("message", async ({ body, logger }) => {
+  logger.info(body);
+});
+```
+
+This includes requests that listener middleware or a message pattern filtered out. If your app receives requests that it does not need, remove the event subscription or add a listener that does nothing. No warning is logged when [global middleware](/tools/bolt-js/concepts/global-middleware) does not call `next()`, or when any middleware calls `ack()`.
+
 ## Redirecting outputs
 
 If you want to send logs to somewhere besides the console or want more control over the logger, you can implement a custom logger. A custom logger must implement specific methods (known as the `Logger` interface):
