@@ -1,5 +1,12 @@
 # @slack/bolt
 
+## 5.2.2
+
+### Patch Changes
+
+- 9305b2d: Await Socket Mode client shutdown before resolving `SocketModeReceiver.stop()`.
+- 9c1c178: Fix base64 request body decoding in `AwsLambdaReceiver` to use UTF-8 instead of ASCII, preserving non-ASCII content and preventing signature verification failures (#3233).
+
 ## 5.2.1
 
 ### Patch Changes
